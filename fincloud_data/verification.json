@@ -21,5 +21,11 @@
     "retained_data_and_quality_files_compared": 26,
     "result": "passed",
     "generated_clean_data_in_git": false
+  },
+  "newline_policy": {
+    "generated_json": "UTF-8 bytes with LF",
+    "generated_csv": "UTF-8 with explicit LF",
+    "upstream_source": "preserve original bytes",
+    "validation_platform": "Windows; no native macOS/Linux execution claimed"
   }
 }

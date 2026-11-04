@@ -26,7 +26,8 @@ def write(path, fields, rows):
 
 def dump(path,value):
  path.parent.mkdir(parents=True,exist_ok=True)
- path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+ # Write bytes so JSON uses LF on every OS, regardless of text newline defaults.
+ path.write_bytes((json.dumps(value,ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
 
 def cash(cents): return f'{Decimal(cents)/100:.2f}'
 def average(cents,n):

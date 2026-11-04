@@ -88,3 +88,9 @@ raw 欄位可先讀字串，依本包規則驗證後才轉型。processed Parque
 本 Repo 不預存可重建的 clean/ 與正常資料只有標頭的排除明細。執行產生程式後仍會產生這些檔案；.gitignore 已排除。人工錯誤測試的排除明細保留在 Git，作為清理證據。
 
 SHA256SUMS.csv 僅包含交付保留檔，不包含 clean/、暫存檔或上述空白明細。來源 LICENSE、README 均為原文保留。
+
+## 跨平台換行與驗證
+
+產生程式的 JSON 與 CSV 固定使用 UTF-8、LF 換行，不依賴作業系統預設值。上游原始檔保留原始位元內容。SHA256SUMS.csv 可核對保留的交付檔案，重跑不應改變這些檔案。
+
+在專案根目錄執行 `python -m unittest discover -s tests -v`，可檢查 JSON 位元格式，以及從交付包重跑兩次後所有保留檔案與 checksum 是否一致。此測試在執行環境驗證，不能代替未實際執行的其他作業系統測試。

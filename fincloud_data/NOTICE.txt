@@ -14,3 +14,5 @@ The added simulated risk class does not represent the source fraud labels.
 No original license or attribution is replaced by this notice.
 
 Packaging update 2026-11-05: omit reproducible clean copies and header-only normal-input exclusion logs from Git; exclude these generated files from the delivery hash manifest.
+
+Reproducibility fix 2026-11-05: write generated JSON as UTF-8 bytes with explicit LF on all operating systems; regenerate JSON and delivery checksums.
