@@ -1,0 +1,17 @@
+# Python temporary files
+__pycache__/
+*.py[cod]
+# Generated clean data; regenerate with the data script
+fincloud_data/*/clean/
+# Header-only logs from the two error-free inputs
+fincloud_data/01_sample/quality/*_excluded.csv
+fincloud_data/02_full/quality/*_excluded.csv
+# Local credentials and environment
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+# Local operating-system files
+.DS_Store
+Thumbs.db

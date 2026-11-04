@@ -1,0 +1,5 @@
+source_line,action,reasons,original_row
+18,deduplicate,EXACT_DUPLICATE,"{""customer_id"": ""C0001"", ""region"": ""東部"", ""risk_level"": ""高""}"
+19,quarantine,CONFLICTING_ID,"{""customer_id"": ""CX"", ""region"": ""北部"", ""risk_level"": ""低""}"
+20,quarantine,CONFLICTING_ID,"{""customer_id"": ""CX"", ""region"": ""北部"", ""risk_level"": ""高""}"
+21,quarantine,MISSING_REQUIRED_VALUE;INVALID_RISK_LEVEL,"{""customer_id"": ""CB"", ""region"": ""北部"", ""risk_level"": """"}"
