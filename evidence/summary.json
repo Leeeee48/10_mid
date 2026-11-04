@@ -1,0 +1,32 @@
+{
+  "job_name": "fincloud_raw_to_parquet",
+  "run_id": "20261104T181409Z_f0de5e0c",
+  "synthetic_data": true,
+  "timezone": "Asia/Taipei",
+  "sources": {
+    "customers": {
+      "key": "raw/sample/customers/customers.csv",
+      "etag": "\"0f29a54bcabbc4f6e24189b93816f16d\"",
+      "version_id": null
+    },
+    "accounts": {
+      "key": "raw/sample/accounts/accounts.csv",
+      "etag": "\"1b5446c330b9e325a90c105fdd9601a5\"",
+      "version_id": null
+    },
+    "transactions": {
+      "key": "raw/sample/transactions/transactions.csv",
+      "etag": "\"7d2ff4be6591eaf118547eb17b705531\"",
+      "version_id": null
+    }
+  },
+  "row_counts": {
+    "customers": 30,
+    "accounts": 30,
+    "transactions": 133
+  },
+  "transaction_total_amount": "1183360.00",
+  "output": "s3://10-midterm/processed/20261104T181409Z_f0de5e0c/",
+  "validation_policy": "fail fast; no deduplication or quarantine in this version",
+  "scope": "small teaching dataset; driver-memory validation is not a large-scale ETL design"
+}
