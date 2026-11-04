@@ -1,0 +1,12 @@
+table,field,type,required,definition,allowed_values_or_format,origin
+customers,customer_id,STRING,yes,合成客戶代碼；主鍵,唯一、非空；Cxxxx,來源 ACCOUNT_ID 映射；保留 PRIMARY_CUSTOMER_ID 對照
+customers,region,STRING,yes,模擬地區,北部、中部、南部、東部,固定種子新增模擬欄位
+customers,risk_level,STRING,yes,模擬分類；不代表信用風險或異常標籤,低、中、高,固定種子新增；不使用 isFraud 或 suspicious
+accounts,account_id,STRING,yes,合成帳戶代碼；主鍵,唯一、非空；Axxxx,來源 ACCOUNT_ID 映射
+accounts,customer_id,STRING,yes,所屬客戶外鍵,必須存在於清理後 customers,來源帳戶／客戶關聯映射
+accounts,account_type,STRING,yes,模擬帳戶分類,活期存款、薪資轉帳,固定種子新增模擬欄位
+transactions,transaction_id,STRING,yes,合成交易代碼；主鍵,唯一、非空；Txxxxx,來源 TXN_ID 映射
+transactions,account_id,STRING,yes,交易所屬帳戶外鍵,必須存在於清理後 accounts,來源 ACCOUNT_ID 映射
+transactions,transaction_time,TIMESTAMP,yes,模擬臺灣當地時間，非原日期轉時區,YYYY-MM-DD HH:mm:ss；Asia/Taipei,由模擬步數重排：2026-01-01 09:00:00 + (s-1)*6天 + 固定種子秒數
+transactions,amount,"DECIMAL(18,2)",yes,模擬新臺幣交易金額,大於0且不超過9999999999999999.99，最多兩位；無千分位,來源 TXN_AMOUNT_ORIG ×100；情境比例，非匯率換算
+transactions,channel,STRING,yes,模擬交易通路,ATM、網銀、行動銀行、臨櫃,固定種子新增，非由交易種類推論

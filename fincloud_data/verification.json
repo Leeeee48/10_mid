@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "reproduced_files_compared": 42,
+  "checks": [
+    "所有固定欄位與UTF-8讀取",
+    "主鍵唯一與清理後外鍵有效",
+    "正值金額與兩位小數",
+    "日期嚴格解析與臺灣時間約定",
+    "三份分析獨立SQLite SQL核對",
+    "多帳戶同客戶去重計數",
+    "未交易客戶不計入風險分析",
+    "0.015平均金額ROUND_HALF_UP為0.02",
+    "全部排除列有原始行與原因",
+    "錯誤資料清理後等於正常樣本",
+    "另一目錄重新產生資料逐位元相同"
+  ],
+  "aws_execution": "尚未在Learner Lab執行",
+  "small_data_limit": "適用流程與結果驗證；不作效能成本證明",
+  "repository_packaging_verification": {
+    "date": "2026-11-05",
+    "retained_data_and_quality_files_compared": 26,
+    "result": "passed",
+    "generated_clean_data_in_git": false
+  },
+  "newline_policy": {
+    "generated_json": "UTF-8 bytes with LF",
+    "generated_csv": "UTF-8 with explicit LF",
+    "upstream_source": "preserve original bytes",
+    "validation_platform": "Windows; no native macOS/Linux execution claimed"
+  },
+  "review_fix_checks": {
+    "checksum_scope": "explicit DELIVERY_FILES allowlist; missing required files raise an error",
+    "amount_range": "0 < amount <= 9999999999999999.99; at most two decimal places",
+    "new_fixture": "TX_AMOUNT_OVERFLOW: 10000000000000000.00 -> INVALID_AMOUNT",
+    "fixture_transaction_counts": {
+      "input": 33,
+      "duplicate": 1,
+      "quarantined": 12,
+      "clean": 20
+    },
+    "regression_command": "python -m unittest discover -s tests -v",
+    "test_environment": "Windows; native macOS/Linux not executed"
+  }
+}

@@ -1,0 +1,4 @@
+risk_level,active_customer_count,transaction_count,average_amount
+低,4,5,15625.00
+中,6,8,15866.38
+高,6,7,16393.71
