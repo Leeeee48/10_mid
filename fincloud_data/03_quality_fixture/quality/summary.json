@@ -1,0 +1,51 @@
+{
+  "dataset": "03_quality_fixture",
+  "seed": 20261104,
+  "timezone": "Asia/Taipei",
+  "currency": "TWD",
+  "synthetic": true,
+  "risk_level_is_simulated": true,
+  "quality": {
+    "customers": {
+      "input_rows": 20,
+      "duplicate_rows": 1,
+      "quarantined_rows": 3,
+      "clean_rows": 16,
+      "reason_counts": {
+        "EXACT_DUPLICATE": 1,
+        "CONFLICTING_ID": 2,
+        "MISSING_REQUIRED_VALUE": 1,
+        "INVALID_RISK_LEVEL": 1
+      }
+    },
+    "accounts": {
+      "input_rows": 21,
+      "duplicate_rows": 1,
+      "quarantined_rows": 4,
+      "clean_rows": 16,
+      "reason_counts": {
+        "EXACT_DUPLICATE": 1,
+        "UNKNOWN_CUSTOMER": 2,
+        "CONFLICTING_ID": 2
+      }
+    },
+    "transactions": {
+      "input_rows": 32,
+      "duplicate_rows": 1,
+      "quarantined_rows": 11,
+      "clean_rows": 20,
+      "reason_counts": {
+        "EXACT_DUPLICATE": 1,
+        "CONFLICTING_ID": 2,
+        "UNKNOWN_ACCOUNT": 2,
+        "MISSING_REQUIRED_VALUE": 1,
+        "INVALID_CHANNEL": 2,
+        "INVALID_DATETIME": 2,
+        "INVALID_AMOUNT": 3
+      }
+    }
+  },
+  "clean_transaction_count": 20,
+  "clean_transaction_total_amount": "319812.00",
+  "active_customer_count": 16
+}

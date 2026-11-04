@@ -1,0 +1,6 @@
+source_line,action,reasons,original_row
+18,deduplicate,EXACT_DUPLICATE,"{""account_id"": ""A0001"", ""customer_id"": ""C0001"", ""account_type"": ""活期存款""}"
+19,quarantine,UNKNOWN_CUSTOMER,"{""account_id"": ""AX"", ""customer_id"": ""CX"", ""account_type"": ""活期存款""}"
+20,quarantine,UNKNOWN_CUSTOMER,"{""account_id"": ""AY"", ""customer_id"": ""C_MISSING"", ""account_type"": ""活期存款""}"
+21,quarantine,CONFLICTING_ID,"{""account_id"": ""AZ"", ""customer_id"": ""C0001"", ""account_type"": ""活期存款""}"
+22,quarantine,CONFLICTING_ID,"{""account_id"": ""AZ"", ""customer_id"": ""C0004"", ""account_type"": ""活期存款""}"

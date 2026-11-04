@@ -1,0 +1,34 @@
+{
+  "dataset": "02_full",
+  "seed": 20261104,
+  "timezone": "Asia/Taipei",
+  "currency": "TWD",
+  "synthetic": true,
+  "risk_level_is_simulated": true,
+  "quality": {
+    "customers": {
+      "input_rows": 30,
+      "duplicate_rows": 0,
+      "quarantined_rows": 0,
+      "clean_rows": 30,
+      "reason_counts": {}
+    },
+    "accounts": {
+      "input_rows": 30,
+      "duplicate_rows": 0,
+      "quarantined_rows": 0,
+      "clean_rows": 30,
+      "reason_counts": {}
+    },
+    "transactions": {
+      "input_rows": 133,
+      "duplicate_rows": 0,
+      "quarantined_rows": 0,
+      "clean_rows": 133,
+      "reason_counts": {}
+    }
+  },
+  "clean_transaction_count": 133,
+  "clean_transaction_total_amount": "1183360.00",
+  "active_customer_count": 28
+}

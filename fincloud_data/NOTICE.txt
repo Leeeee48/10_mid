@@ -1,0 +1,16 @@
+Source: IBM/AMLSim, commit 7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca
+https://github.com/IBM/AMLSim
+Upstream repository license: Apache License, Version 2.0.
+Full upstream license and README are retained in source/amlsim/.
+
+Modified 2026-11-04 for an educational FinCloud project using AI assistance.
+Changes: split source account records into customer/account tables; format synthetic
+identifiers; concatenate transfer and cash transactions; assign simulated Taiwan
+region, account type, risk class and channel; assign a synthetic Taiwan calendar;
+scale source numerical amounts by 100 and designate them simulated TWD amounts
+(NOT foreign exchange conversion); add quality fixtures and reference aggregates.
+These modified files are not an official IBM Taiwan financial dataset.
+The added simulated risk class does not represent the source fraud labels.
+No original license or attribution is replaced by this notice.
+
+Packaging update 2026-11-05: omit reproducible clean copies and header-only normal-input exclusion logs from Git; exclude these generated files from the delivery hash manifest.
