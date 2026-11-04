@@ -16,3 +16,5 @@ No original license or attribution is replaced by this notice.
 Packaging update 2026-11-05: omit reproducible clean copies and header-only normal-input exclusion logs from Git; exclude these generated files from the delivery hash manifest.
 
 Reproducibility fix 2026-11-05: write generated JSON as UTF-8 bytes with explicit LF on all operating systems; regenerate JSON and delivery checksums.
+
+Review fixes 2026-11-05: replace recursive checksum discovery with an explicit required delivery allowlist; include the same static files for alternate output paths; enforce the DECIMAL(18,2) amount limit; add an artificial overflow fixture and boundary/regression tests.

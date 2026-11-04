@@ -15,6 +15,27 @@ RISKS = ['低','中','高']
 CHANNELS = ['ATM','網銀','行動銀行','臨櫃']
 REGIONS = ['北部','中部','南部','東部']
 TYPES = ['活期存款','薪資轉帳']
+MAX_AMOUNT = Decimal('9999999999999999.99')  # DECIMAL(18,2)
+
+# This is the delivery contract, not a recursive snapshot of the output folder.
+STATIC_DELIVERY_FILES = (
+ 'athena_queries.sql', 'generate_data.py', 'LICENSE', 'NOTICE.txt', 'README.md',
+ 'verification.json', '來源授權與欄位轉換.md', '資料品質報告.md', '資料字典.csv',
+ 'source/amlsim/accounts.csv', 'source/amlsim/cash_tx.csv',
+ 'source/amlsim/LICENSE', 'source/amlsim/README.md', 'source/amlsim/tx.csv',
+)
+DELIVERY_FILES = tuple(sorted(
+ list(STATIC_DELIVERY_FILES)
+ + [f'{dataset}/raw/{table}.csv'
+    for dataset in ('01_sample', '02_full', '03_quality_fixture') for table in SCHEMA]
+ + [f'{dataset}/expected/{name}.csv'
+    for dataset in ('01_sample', '02_full', '03_quality_fixture')
+    for name in ('channel_summary', 'monthly_transactions', 'risk_summary')]
+ + [f'{dataset}/quality/summary.json'
+    for dataset in ('01_sample', '02_full', '03_quality_fixture')]
+ + [f'03_quality_fixture/quality/{table}_excluded.csv' for table in SCHEMA]
+ + ['lineage/accounts_source_map.csv', 'lineage/transactions_source_map.csv', 'manifest.json']
+))
 
 def read(path):
  with path.open(encoding='utf-8-sig',newline='') as f: return list(csv.DictReader(f))
@@ -28,6 +49,12 @@ def dump(path,value):
  path.parent.mkdir(parents=True,exist_ok=True)
  # Write bytes so JSON uses LF on every OS, regardless of text newline defaults.
  path.write_bytes((json.dumps(value,ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
+
+def write_checksums(root):
+ # All contract files are required; unrelated files are never read or hashed.
+ hashes = [dict(path=name,sha256=hashlib.sha256((root/name).read_bytes()).hexdigest())
+           for name in DELIVERY_FILES]
+ write(root/'SHA256SUMS.csv',['path','sha256'],hashes)
 
 def cash(cents): return f'{Decimal(cents)/100:.2f}'
 def average(cents,n):
@@ -77,7 +104,7 @@ def clean_table(table,rows,parents=None):
    if r.get('account_id') not in parents: reasons.append('UNKNOWN_ACCOUNT')
    if r.get('channel') not in CHANNELS: reasons.append('INVALID_CHANNEL')
    s=r.get('amount','')
-   if not re.fullmatch(r'\d+(?:\.\d{1,2})?',s) or Decimal(s)<=0: reasons.append('INVALID_AMOUNT')
+   if not re.fullmatch(r'[0-9]+(?:\.[0-9]{1,2})?',s) or not (0 < Decimal(s) <= MAX_AMOUNT): reasons.append('INVALID_AMOUNT')
    s=r.get('transaction_time','')
    try:
     if not re.fullmatch(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}',s): raise ValueError()
@@ -141,12 +168,16 @@ def fixture(sample):
  def tx(tid,**kw):
   r=dict(raw['transactions'][0]);r['transaction_id']=tid;r.update(kw);return r
  raw['transactions'] += [tx('TX_CONFLICT',amount='1.00'),tx('TX_CONFLICT',amount='2.00'),tx('TX_NO_ACCOUNT',account_id='A_MISSING'),tx('TX_PARENT_REMOVED',account_id='AX'),tx('TX_MISSING',channel=''),tx('TX_BAD_DATE',transaction_time='2026-02-30 10:00:00'),tx('TX_DATE_FORMAT',transaction_time='2026/01/01'),tx('TX_ZERO',amount='0.00'),tx('TX_NEGATIVE',amount='-1.00'),tx('TX_PRECISION',amount='1.001'),tx('TX_CHANNEL',channel='APP')]
+ raw['transactions'].append(tx('TX_AMOUNT_OVERFLOW',amount='10000000000000000.00'))
  return raw
 
 def main():
  p=argparse.ArgumentParser();p.add_argument('--output',type=Path,default=Path(__file__).resolve().parent); args=p.parse_args();root=args.output
- source=Path(__file__).resolve().parent/'source'
- if source.resolve()!=(root/'source').resolve(): shutil.copytree(source,root/'source',dirs_exist_ok=True)
+ package=Path(__file__).resolve().parent
+ if package.resolve()!=root.resolve():
+  for name in STATIC_DELIVERY_FILES:
+   target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+   shutil.copyfile(package/name,target)
  full,lineage=derive(root)
  # Take 20 inter-account transactions; retain precisely their parent accounts/customers.
  ids={'T'+r['TXN_ID'].zfill(5) for r in read(root/'source'/'amlsim'/'tx.csv')[:20]}
@@ -159,11 +190,7 @@ def main():
  write(root/'lineage'/'transactions_source_map.csv',list(lineage[0]),lineage)
  write(root/'lineage'/'accounts_source_map.csv',['account_id','customer_id','source_account_id','source_primary_customer_id'],[dict(account_id='A'+a['ACCOUNT_ID'].zfill(4),customer_id='C'+a['ACCOUNT_ID'].zfill(4),source_account_id=a['ACCOUNT_ID'],source_primary_customer_id=a['PRIMARY_CUSTOMER_ID']) for a in read(root/'source'/'amlsim'/'accounts.csv')])
  dump(root/'manifest.json',dict(seed=SEED,upstream_commit=COMMIT,datasets=summaries))
- hashes=[]
- for f in sorted(root.rglob('*')):
-  if f.is_file() and f.name!='SHA256SUMS.csv' and '__pycache__' not in f.parts and 'clean' not in f.relative_to(root).parts and not (f.relative_to(root).parts[0] in ['01_sample','02_full'] and f.name.endswith('_excluded.csv')):
-   hashes.append(dict(path=f.relative_to(root).as_posix(),sha256=hashlib.sha256(f.read_bytes()).hexdigest()))
- write(root/'SHA256SUMS.csv',['path','sha256'],hashes)
+ write_checksums(root)
  print(json.dumps(summaries,ensure_ascii=False,indent=2))
 
 if __name__=='__main__':main()

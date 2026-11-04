@@ -11,3 +11,4 @@ source_line,action,reasons,original_row
 31,quarantine,INVALID_AMOUNT,"{""transaction_id"": ""TX_NEGATIVE"", ""account_id"": ""A0015"", ""transaction_time"": ""2026-01-01 14:25:49"", ""amount"": ""-1.00"", ""channel"": ""行動銀行""}"
 32,quarantine,INVALID_AMOUNT,"{""transaction_id"": ""TX_PRECISION"", ""account_id"": ""A0015"", ""transaction_time"": ""2026-01-01 14:25:49"", ""amount"": ""1.001"", ""channel"": ""行動銀行""}"
 33,quarantine,INVALID_CHANNEL,"{""transaction_id"": ""TX_CHANNEL"", ""account_id"": ""A0015"", ""transaction_time"": ""2026-01-01 14:25:49"", ""amount"": ""12505.00"", ""channel"": ""APP""}"
+34,quarantine,INVALID_AMOUNT,"{""transaction_id"": ""TX_AMOUNT_OVERFLOW"", ""account_id"": ""A0015"", ""transaction_time"": ""2026-01-01 14:25:49"", ""amount"": ""10000000000000000.00"", ""channel"": ""行動銀行""}"
