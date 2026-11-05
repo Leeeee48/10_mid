@@ -245,7 +245,7 @@ PDF 未展開所有服務設定。本次未逐欄重建 Calculator 輸入，也�
 
 燃盡圖規劃存於同一目錄：`sprint1_burndown.png`、`sprint2_burndown.png`。目前未取得真實圖檔與每日點數，README 保留缺漏說明及待啟用連結，未製造圖表。
 
-更新查核快照（2026-11-05，Asia/Taipei）：PR #1、#2、#4、#5、#6 已合併；#3 關閉未合併；#7 開啟未合併。李芷琪可確認 2 個已合併 PR（#1、#6），許育偉 2 個（#2、#5），陳宥憲 1 個（#4）；具體審查留言與空白 Approve、短評、作者自述分開呈現。狀態以後續 GitHub 更新為準，是否符合期中凍結期限由老師規定認定。
+更新查核快照（2026-11-05，Asia/Taipei）：PR #1、#2、#4、#5、#6、#7 已合併；#3 關閉未合併；本輪#9為草稿未合併。李芷琪可確認 3 個已合併 PR（#1、#6、#7），許育偉 2 個（#2、#5），陳宥憲 1 個（#4）；具體審查留言與空白 Approve、短評、作者自述分開呈現。狀態以後續 GitHub 更新為準，是否符合期中凍結期限由老師規定認定。
 
 本輪已由使用者畫面取得[正式 GitHub 看板](https://github.com/users/Leeeee48/projects/1)與[成本工作卡 #8](https://github.com/Leeeee48/10_mid/issues/8)，並讀取[既有八則 Backlog](https://docs.google.com/spreadsheets/d/1nF0QacgfN-rp1ENfK-QaVrsW7-L-UvilPvCLgt00lBA/edit)。Sprint 1–2 原始期間／目標、兩張真實燃盡圖、Retro 原文及 10/29 業師回饋仍缺。已在 Scrum README 提供可同步至提案第 7 章的整理段落，尚未直接修改團隊正式提案檔案。以上 Scrum 補充不變更既有 21／21 PASS 或未做逐列核對、完整重跑的說明。
 
@@ -269,3 +269,6 @@ PDF 未展開所有服務設定。本次未逐欄重建 Calculator 輸入，也�
 - [Backlog補充](https://github.com/Leeeee48/10_mid/blob/c/qa-completion-20261105/docs/scrum/backlog.md)、[DoD](https://github.com/Leeeee48/10_mid/blob/c/qa-completion-20261105/docs/scrum/definition_of_done.md)、[Sprint 3–5草案](https://github.com/Leeeee48/10_mid/blob/c/qa-completion-20261105/docs/scrum/sprint_plan.md)
 
 本輪簡報增補為待預覽確認草稿，尚未儲存；原第14頁成本已於前輪確認並儲存。看板Status未由本輪代改。
+
+
+更新追蹤：整理期間PR #7已於2026-11-05 12:10:34 +08:00合併。PO目前可確認3個已合併PR（#1、#6、#7），C為2個、A為1個；先前表述為查核時快照。本輪C交付為[草稿PR #9](https://github.com/Leeeee48/10_mid/pull/9)，尚未合併。main新增[新版e670b0…成本連結](https://calculator.aws/#/estimate?id=e670b0da1149493b27e4beb7b9541b8083c1e513)與詳細輸入說明，本輪保留該內容與原PDF 65c415…版本，兩者未逐欄獨立覆核，不因同額宣稱設定完全一致。

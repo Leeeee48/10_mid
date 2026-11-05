@@ -1,58 +1,75 @@
-# 成本估算與核對
+# 金融資料上雲：AWS 成本估算
 
-## 成本情境估算與核對（2026-11-05）
+核對日期：2026-11-05（Asia/Taipei）。Region：us-east-1。幣別：USD，未稅。
 
-本次沿用組員建立的估算，由 C 核對 PDF 可見的服務金額、用量描述及成本算式；未另建重複估算，也未將情境預算當作 AWS 實際帳單。
+## 估算狀態
 
-- [本專案 Pricing Calculator 專屬估算](https://calculator.aws/#/estimate?id=65c415eb8c7ea55f32ce65b507677dbcc8ef1756)
-- [估算來源 PDF](https://chatgpt.com/library?file_id=libfile_540e86a4e9988191bd1864b754bcfe11&account_id=personal)：`11501 FinCloud Group10 - S3 Glue Athena - monthly scenario 2026-11-05 – AWS 定價計算器.pdf`。
-- 估算日期：2026-11-05；PDF 顯示匯出時間為 2026/11/5 上午 11:15:44，未標示時區。
-- 區域：美國東部（維吉尼亞北部，`us-east-1`）；幣別：美元（USD）。
+已在 AWS Pricing Calculator 建立第 10 組 S3、Glue、Athena 情境並核對畫面。估算名稱為 `11501 FinCloud Group10 - S3 Glue Athena - monthly scenario 2026-11-05`。
 
-### 服務金額與加總
+專屬分享連結：[第 10 組 S3／Glue／Athena 估算](https://calculator.aws/#/estimate?id=e670b0da1149493b27e4beb7b9541b8083c1e513)。已於 2026-11-05 經使用者同意公開儲存，畫面顯示連結於 1 年後到期。
 
-| 服務／項目 | 預付成本（USD） | 每月費用（USD） | 證據 |
-|---|---:|---:|---|
-| AWS Glue | 0.00 | 11.00 | PDF 服務明細 |
-| Amazon Athena | 0.00 | 0.01 | PDF 服務明細 |
-| Amazon S3 | 0.00 | 0.04 | PDF 服務明細 |
-| 合計 | 0.00 | **11.05** | 明細加總與 PDF 摘要一致 |
+[Calculator 摘要截圖](../evidence/screenshots/pricing_calculator_summary.png)。
 
-| 期間 | 金額（USD） | 核對方式 |
-|---|---:|---|
-| 每月 | **11.05** | 11.00 + 0.01 + 0.04 |
-| 12 個月 | **132.60** | 11.05 × 12，與 PDF 顯示值一致 |
-| 36 個月（三年） | **397.80** | 0.00 + 11.05 × 36，由本文件推算 |
+這是固定低流量教學延伸情境，不是 133 筆 MVP 的實際帳單，也不是正式金融系統總持有成本。未部署額外 AWS 資源。
 
-三年金額依 PDF 顯示、已四捨五入至美分的月費計算，**不是 Calculator 直接輸出的三年報價**。假設 36 個月的用量與單價固定，無資料成長；預付成本為 0，未含稅、匯率換算及未列入的服務。此處僅涵蓋 S3、Glue、Athena 三項服務的情境預算。
+## 用量假設與核對
 
-### 用量假設與證據範圍
+| 項目 | 每月用量假設 | 計算／Calculator 畫面金額（USD） |
+|---|---|---:|
+| Glue Spark ETL | Glue 2.0–5.1 的標準執行費率情境，30 次，每次 2 DPU、5 分鐘，共 5 DPU-hours | 5 × 0.44 = 2.20 |
+| Glue Crawlers | raw、processed 共 2 個，每個每月 30 次。每次假設 2 DPU，最低計費 10 分鐘，共 20 DPU-hours | 20 × 0.44 = 8.80 |
+| Glue 合計 | ETL 與 Crawler 合計 25 DPU-hours | **11.00** |
+| Athena SQL | 每月 300 次，每次按最低 10 MB 計費，不使用預留容量或 Spark | **0.01**（Calculator 顯示） |
+| S3 Standard | 平均總儲存量 1 GB，PUT/COPY/POST/LIST 2,000 次，GET 等請求 10,000 次 | **0.04**（Calculator 顯示） |
+| 合計 | 不含預付費用 | **11.05／月**（Calculator 顯示） |
 
-| 服務 | PDF 可見的情境假設 | 來源欄位 |
-|---|---|---|
-| S3 | 平均總儲存量 1 GB；每月 2,000 次 PUT／LIST、10,000 次 GET；無成長 | 服務描述（PDF 未列完整 Config 摘要） |
-| Glue ETL | 2 DPU × 每月 150 分鐘，折合 5 DPU-hours／月 | 服務描述 |
-| Glue Crawler | 合計 20 DPU-hours／月；描述為 2 × 600 DPU-minutes | 服務描述 |
-| Athena | 每月 300 次 SQL，每次以最低計費掃描量 10 MB 估算 | 服務描述與 Config 摘要 |
+平均總儲存量 1 GB 是持續清理後的固定平均量，不是每月新增並永久保留 1 GB。此次未讀取帳單以驗證實際用量，2 DPU、5 分鐘與每月次數均為估算假設。原成功 Job 的 Glue 版本及實際 worker 設定仍須以執行紀錄核實。
 
-Glue 依上述描述合計 25 DPU-hours／月；以 [AWS Glue 定價頁](https://aws.amazon.com/glue/pricing/)所列相關 Spark／Crawler 每 DPU-hour US$0.44 驗算，25 × 0.44 = US$11.00，與 PDF 明細一致。這只是月總用量假設，不代表已核對每次工作的實際執行歷史。
+Data Catalog 的六張表、少量分區與請求假設位於免費中繼資料額度內，未另外加入付費用量。此假設須與同帳號其他使用量合併核對。
 
-PDF 未展開所有服務設定。本次未逐欄重建 Calculator 輸入，也未取得正式提案試算原稿，因此尚不能宣稱「與提案所有參數及金額完全一致」。完整 S3 請求、資料傳輸及其他隱藏設定，仍需由原建立者開啟估算明細覆核；未列出的項目不視為已確認零成本。
+## Calculator 輸入對照
 
-依 [Athena 定價說明](https://aws.amazon.com/athena/pricing/)，每次查詢有最低 10 MB 計費掃描量。本次實測 6.46 KB／1.13 KB 都低於此門檻，**掃描量減少約 82.5% 不直接等同費用減少 82.5%**；Calculator 的月情境也不等同本次 133 筆交易的實際費用。
+- Glue：選取 Glue 5.1 及以下版本。Apache Spark DPU 填 2，持續時間填每月 150 分鐘。Python Shell、互動式工作階段與開發端點不填用量。
+- Crawler：工具的計算式未另外提供每次 DPU 欄位，且輸入 10 分鐘時會在計算中轉成 0.17 小時。為保持每月 20 DPU-hours 與原假設一致，採彙總等值輸入：數目 2、持續時間 600 分鐘，即 2 × 10 小時 × 0.44 = 8.80。這裡的 600 是每個 crawler 每月 DPU 加權累計分鐘（30 × 10 × 2），不是每次 crawl 跑 600 分鐘。分享估算的描述已標明 DPU-hours 彙總口徑。
+- Athena：查詢數 300／月，每次 10 MB。不將本案畫面的 1.13 KB 直接當成計費量。
+- S3：Standard 1 GB／月，2,000 次 PUT 類與 10,000 次 GET 類。未加入資料傳出用量。
 
-### 完成項目與後續交付
+## 三年成本與舊版差異
 
-- [x] 從組員 PDF 取得本專案專屬估算連結。
-- [x] 核對可見服務明細與月費 US$11.05，加總一致。
-- [x] 核對 12 個月 US$132.60，推算固定情境三年 US$397.80。
-- [x] 記錄日期、區域、幣別、用量假設及證據限制。
-- [ ] 原建立者覆核完整 Calculator 設定，並與正式提案情境逐項比對。
-- [x] 簡報第 14 頁成本欄已經使用者確認並儲存。
-- [ ] 將相同成本資訊同步正式提案，與原估算建立者覆核。
-- [ ] 將專屬估算連結、PDF 與本文件附在看板工作項目，交由組員覆核後更新狀態。
+以 Calculator 顯示月費為統一呈現基準：
 
-以上成本核對不改變既有 **21／21 PASS** 結論；未做逐列核對與完整重跑的限制持續保留。
+```text
+預付費用 = 0.00
+月費 = 11.05
+一年 = 11.05 × 12 = 132.60
+三年 = 11.05 × 36 = 397.80 USD
+```
+
+三年 **397.80 美元**為本文件依畫面月費延伸計算，Calculator 摘要本身顯示的是 12 個月 132.60 美元。假設 36 個月的用量與單價均不變，未折現。
+
+原提案以近似十進位換算計算 Athena 為 0.015、S3 為 0.037，合計 11.052，再乘 36 得 397.872，四捨五入為 397.87。此為舊手算口徑，與 Calculator 各服務顯示金額及容量換算口徑有差異。新版提案與簡報建議統一使用 **約 11.05 美元／月、約 397.80 美元／三年（按 Calculator 顯示月費乘 36）**，不要把兩種精度混用為完全相同結果。
+
+## 成本控制與範圍
+
+- Crawler 是本情境主要成本，須按 schema 與分區更新需求決定執行頻率，避免無需更新時重跑。
+- Job 限制重試與逾時。S3 暫存及 Athena 結果依保存政策清理。
+- Athena 設定查詢掃描量上限。CSV 6.46 KB 與 Parquet 1.13 KB 都低於每查詢最低 10 MB，本次掃描量約減少 82.5% 不等於帳單減少 82.5%。
+- 未含稅、匯率、人力、付費支援、網際網路資料傳出、KMS、CloudTrail 資料事件、CloudWatch 日誌、備份、NAT Gateway、跨區與高可用成本。日誌等實際產生費用須另行補估，不應將本表視為完整正式營運預算。
+- 沒有將 Learner Lab 額度、促銷金或帳號個別免費方案當成可長期使用的折扣。
+
+## 官方來源
+
+- [AWS Pricing Calculator](https://calculator.aws/)
+- [AWS Glue 計價](https://aws.amazon.com/glue/pricing/)
+- [Amazon Athena 計價](https://aws.amazon.com/athena/pricing/)
+- [Amazon S3 計價](https://aws.amazon.com/s3/pricing/)
+- [Calculator 假設與限制](https://aws.amazon.com/calculator/calculator-assumptions/)
 
 
-本文件摘自C驗收MD的成本章，兩者使用同一估算來源；正式提案參數仍待原建立者確認。
+## C 本輪核對與來源版本
+
+C於2026-11-05讀取組員提供的[原始估算PDF](https://chatgpt.com/library?file_id=libfile_540e86a4e9988191bd1864b754bcfe11&account_id=personal)，PDF匯出時間為當日11:15:44（未標示時區），所附舊分享URL為[65c415…版本](https://calculator.aws/#/estimate?id=65c415eb8c7ea55f32ce65b507677dbcc8ef1756)。明細Glue11.00、Athena0.01、S3 0.04加總11.05；11.05×12=132.60、×36=397.80均核對一致。
+
+本文件上方的新版e670b0…連結與詳細輸入說明來自組員剛合併的main `2a130ac63b12d7deaf2cdfd7a9e8afe92846ae91`。保留兩個來源版本，不因金額相同就宣稱已逐欄確認兩份估算的完整設定一致。C本輪未重新操作Calculator或讀實際帳單；正式提案採用哪一版本，由原建立者與PO覆核確認。
+
+實際Job成功畫面可見Glue6.0；上方Calculator情境選取5.1及以下費率。這是估算情境與原執行版本的差異，應在最終覆核時確認採用的成本口徑，不能把情境假設當成本次6.0 Job實際帳單。完整AWS重跑、未計入服務及用量成長限制仍依前述範圍保留。

@@ -27,3 +27,6 @@
 [正式看板](https://github.com/users/Leeeee48/projects/1)；[成本卡 #8](https://github.com/Leeeee48/10_mid/issues/8)。卡片勾選清單與 Projects Status 分開管理。本輪未透過 Projects 介面修改卡片狀態，也未代組員完成覆核。
 
 建議將「查詢追溯補齊」「本機資料包重現與彙總核對」「風險與 Scrum 文件整理」作為本輪實際完成的工作，附本次 PR／報告後由組員依團隊 DoD 確認。成本卡仍須原建立者覆核後才可 Done。不要用切換狀態的截圖冒充歷史進度。
+
+
+整合更新：組員PR #7已合併，PO已合併數增為3；本輪[草稿PR #9](https://github.com/Leeeee48/10_mid/pull/9)不計已合併。新main成本文件與截圖完整保留，C對舊PDF的核對補充另列於成本章。

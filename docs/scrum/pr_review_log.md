@@ -12,15 +12,16 @@
 | [#4](https://github.com/Leeeee48/10_mid/pull/4) | 新增資料交付與專案目錄 | kevin1009651 | 已合併 | 2026-11-05 04:00:16 +08:00 |
 | [#5](https://github.com/Leeeee48/10_mid/pull/5) | docs: 新增 C 負責的文件 | yxu824095-byte | 已合併 | 2026-11-05 04:28:13 +08:00 |
 | [#6](https://github.com/Leeeee48/10_mid/pull/6) | feat: 新增 AWS ETL、分析 SQL、重現文件與執行證據 | Leeeee48 | 已合併 | 2026-11-05 10:10:13 +08:00 |
-| [#7](https://github.com/Leeeee48/10_mid/pull/7) | docs: 更新交付 | Leeeee48 | 開啟、未合併 | — |
+| [#7](https://github.com/Leeeee48/10_mid/pull/7) | docs: 更新交付 | Leeeee48 | 已合併 | 2026-11-05 12:10:34 +08:00 |
+| [#9](https://github.com/Leeeee48/10_mid/pull/9) | C本輪查詢追溯與QA／Scrum交付 | yxu824095-byte | 草稿、未合併 | — |
 
-本輪重新讀取PR列表：#3雖為Closed，但merged_at為空；#5與#6已合併；#7仍開啟。其餘留言表保留較早取得的原文，以下另列#6／#7本輪取得狀態，不冒充所有舊PR留言已全面重查。
+本輪重新讀取PR列表：#3雖為Closed，但merged_at為空；#5與#6已合併；#7已合併、#9為草稿。其餘留言表保留較早取得的原文，以下另列#6／#7本輪取得狀態，不冒充所有舊PR留言已全面重查。
 
 ## 每人交付與審查概況
 
 | 成員 | 已合併 PR | 已合併數 | 可確認具體同儕審查留言 | 尚缺項目 |
 |---|---|---:|---|---|
-| 李芷琪／Leeeee48 | #1、#6 | 2 | 先前已取得#3的1則、#4的2則、#5的1則，共4則（3個不同PR） | 本輪未全面重查舊留言；計分依課程規定 |
+| 李芷琪／Leeeee48 | #1、#6、#7 | 3 | 先前已取得#3的1則、#4的2則、#5的1則，共4則（3個不同PR） | 本輪未全面重查舊留言；計分依課程規定 |
 | 陳宥憲／kevin1009651 | [#4](https://github.com/Leeeee48/10_mid/pull/4) | 1 | 本輪#6取得空白APPROVED，未列為具體審查 | 尚差1個已合併PR；具體審查依實際原文認定 |
 | 許育偉／yxu824095-byte | #2、#5 | 2 | 舊紀錄為Approve／短評／作者自述；#7兩則ok已DISMISSED，不當作具體審查 | 仍需實際具體同儕審查；本輪PR #7筆記尚未送出 |
 
@@ -62,3 +63,12 @@
 | #7 | yxu824095-byte | DISMISSED，ok；2026-11-05 12:02:32 +08:00 | [原文](https://github.com/Leeeee48/10_mid/pull/7#pullrequestreview-5779702258) | 不列具體審查／有效核准 |
 
 #6、#7的一般Issue comments本輪皆為空。[本輪PR #7具體檢查筆記](../qa/pr7_review.md)為待送出草稿，尚無已送出Review連結，故不計入審查數。上述時間取GitHub原始時間換算，快照之後的狀態以GitHub為準。
+
+
+## 後續合併追蹤（本輪整理期間）
+
+PR #7已於2026-11-05 12:10:34 +08:00合併，head `b243c3b9308019ea477b880267994ab8402c097d`，main `2a130ac63b12d7deaf2cdfd7a9e8afe92846ae91`。PO已合併數因此更新為3（#1、#6、#7），C為2、A為1。上方Open描述保留為較早快照。
+
+#7另有C的[k短評](https://github.com/Leeeee48/10_mid/pull/7#issuecomment-6649429558)，2026-11-05 12:09:14 +08:00，以及[空白APPROVED](https://github.com/Leeeee48/10_mid/pull/7#pullrequestreview-5779752823)，12:10:26 +08:00；仍不列入具體審查數。
+
+[C本輪草稿PR #9](https://github.com/Leeeee48/10_mid/pull/9)尚未合併，不列入已合併數。

@@ -19,7 +19,7 @@
 
 本案使用 IBM AMLSim 公開合成範例的改製資料，沒有真實姓名、電話或身分證，不能將「未含真實個資」寫成「已完成真實個資去識別化」。來源與授權見 `fincloud_data/README.md`、LICENSE、NOTICE。
 
-S3 現有使用者畫面可證明 bucket 預設加密為 SSE-S3、Block all public access 為 On；不據此推認 IAM 最小權限、每個物件歷史加密狀態、raw 唯讀、生命週期或 CloudTrail 皆已驗收。截圖在 lee 分支 PR #7，合併狀態以 GitHub 即時資訊為準。
+S3 現有使用者畫面可證明 bucket 預設加密為 SSE-S3、Block all public access 為 On；不據此推認 IAM 最小權限、每個物件歷史加密狀態、raw 唯讀、生命週期或 CloudTrail 皆已驗收。PR #7已於2026-11-05 12:10:34 +08:00合併，截圖已在main `2a130ac63b12d7deaf2cdfd7a9e8afe92846ae91`；本輪保留組員提供的檔案。
 
 以下為待確認政策，不代表已套用：課程所需合成資料及驗收證據保留至課程結束，之後由 PO 確認刪除／歸檔時程；暫存與失敗輸出依標示 run_id 清理，避免刪到成功批次。實際天數、刪除負責人、稽核日誌保存期及覆核門檻需由 PO 確認後再設定並留證。
 
