@@ -17,13 +17,14 @@
 - [x] Glue Job Runs 的 Succeeded 畫面已附，可見2 DPUs、G.1X、Glue 6.0與0重試。
 - [ ] 完整Job details及成功Run實際Script匯出核對。
 - [x] S3 processed/customers 的Snappy Parquet檔案截圖已附。
-- [ ] 交易year/month分區目錄及各物件畫面，仍待補。
+- [x] 交易year=2026下month=1至10共10個目錄截圖已附。
+- [ ] 各月份目錄內Parquet物件仍未逐一附圖。
 - [x] processed Crawler的Completed、3 table changes、10 partition changes截圖已附。
 - [x] Data Catalog的raw／processed六張表及格式分類截圖已附。
 - [ ] 各表完整Location，現有畫面欄位截斷。
 - [x] Parquet 133筆、1183360.00的Athena核對畫面已附。
 - [x] 風險分類Completed與三組結果截圖已附。
-- [ ] 每月分析Completed結果截圖，CSV匯出結果已有。
+- [x] 每月分析Completed、完整SQL與10個月份結果截圖已附。此次查詢包含月份、筆數與總額，未顯示Query ID。
 - [x] CSV／Parquet相同CAST彙總SQL、Completed與Data scanned兩張截圖已附，結果重用皆關閉。
 - [ ] 該兩次查詢Query ID、原始統計及結果列匯出，裁切截圖未包含。
 - [ ] C 的獨立重現結果、逐組核對與簽核。
@@ -55,3 +56,15 @@
 SSE-S3為畫面所示的預設加密類型。Crawler角色選擇畫面不替代S3安全設定。較早的三張raw表畫面不替代後來的六表畫面，已有通路成功圖也不重複加入。
 
 格式比較截圖可直接確認628 ms與970 ms，因此此組觀測未顯示Parquet加速。只將6.46 KB與1.13 KB用於約82.5%的掃描量減幅，不推估同比帳單節省。
+
+
+## 後續補入的兩張證據
+
+2026-11-05使用者另提供兩張完整畫面，保留原內容並核對SHA-256一致。
+
+|圖片|原始檔名|內容與範圍|
+|---|---|---|
+|[每月查詢成功](screenshots/athena_monthly_transactions_completed.png)|codex-clipboard-d52da0bc-263a-45bd-be00-2b3ada1a5134.png|完整SQL、Completed、2026年1至10月共10組結果，筆數合計133、總額1183360.00，掃描2.93KB，未顯示Query ID|
+|[交易年月分區目錄](screenshots/s3_transactions_year_month_partitions.png)|codex-clipboard-ca6746ae-bfa4-49f4-8158-1bf9e2c05d20.png|同run_id下transactions/year=2026內共10個month目錄，未開啟每個目錄內物件，未測量分區裁剪|
+
+month=10排在month=2前為名稱排序，並非月份缺漏。新增月份查詢的欄名transaction_month與既有CSV的month不同，但分組值、筆數與總額可按月份核對。
