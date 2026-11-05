@@ -29,7 +29,7 @@
 | 簡報 | [Canva 簡報](https://canva.link/pf18waslvx68dhv)。正式匯出檔與團隊確認版本待放入 [docs/slides](docs/slides/README.md) |
 | 提案書 | [提案交付目錄](docs/proposal/README.md)。文件已有草稿，正式確認版 PDF 尚未加入本分支 |
 | Scrum | [Product Backlog（Google Sheets）](https://docs.google.com/spreadsheets/d/1nF0QacgfN-rp1ENfK-QaVrsW7-L-UvilPvCLgt00lBA/edit?usp=sharing)、[本分支證據清單](docs/scrum/README.md)。完整歷史證據與匯出檔仍待補 |
-| 成本 | 提案已有用量情境試算，專屬 Pricing Calculator 分享連結與核對結果待補。Calculator 首頁不算本組估算成果 |
+| 成本 | [用量假設、Calculator 核對與三年成本](docs/cost_estimate.md)：畫面月費 US$11.05，按此乘 36 為 US$397.80。[本案 Pricing Calculator 分享連結](https://calculator.aws/#/estimate?id=e670b0da1149493b27e4beb7b9541b8083c1e513) |
 
 本 README 整理於 2026-11-05（Asia/Taipei），以 lee 分支內容為範圍。[AWS 交付 PR #6](https://github.com/Leeeee48/10_mid/pull/6) 的即時合併狀態以 GitHub 為準。分支上已有檔案不代表 main 已交付，完整 clone 至 AWS 的獨立重跑仍未驗收。
 
