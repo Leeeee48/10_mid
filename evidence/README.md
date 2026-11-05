@@ -13,18 +13,45 @@
 
 ## 待補截圖或執行資訊
 
-- [ ] S3 Block Public Access 與預設加密設定。
-- [ ] Glue Job Runs 的 Succeeded 畫面與實際 Job details 設定。
-- [ ] S3 processed 的 Parquet 與交易年月分區。
-- [ ] processed Crawler 的 Completed、3 table changes、10 partition changes。
-- [ ] Data Catalog 的 raw／processed 六張表及其 Location。
-- [ ] Parquet 133 筆、1183360.00 的 Athena 核對畫面。
-- [ ] 每月分析與風險分類的 Completed 結果畫面。
-- [ ] CSV／Parquet 相同彙總查詢的兩張截圖或原始執行資訊，含 Query ID 與 Data scanned。
+- [x] S3 Block Public Access 與預設加密設定截圖已附。
+- [x] Glue Job Runs 的 Succeeded 畫面已附，可見2 DPUs、G.1X、Glue 6.0與0重試。
+- [ ] 完整Job details及成功Run實際Script匯出核對。
+- [x] S3 processed/customers 的Snappy Parquet檔案截圖已附。
+- [ ] 交易year/month分區目錄及各物件畫面，仍待補。
+- [x] processed Crawler的Completed、3 table changes、10 partition changes截圖已附。
+- [x] Data Catalog的raw／processed六張表及格式分類截圖已附。
+- [ ] 各表完整Location，現有畫面欄位截斷。
+- [x] Parquet 133筆、1183360.00的Athena核對畫面已附。
+- [x] 風險分類Completed與三組結果截圖已附。
+- [ ] 每月分析Completed結果截圖，CSV匯出結果已有。
+- [x] CSV／Parquet相同CAST彙總SQL、Completed與Data scanned兩張截圖已附，結果重用皆關閉。
+- [ ] 該兩次查詢Query ID、原始統計及結果列匯出，裁切截圖未包含。
 - [ ] C 的獨立重現結果、逐組核對與簽核。
 
-上列畫面部分已在對話中出現，但尚未取得本機影像檔放入本目錄，不因此將它們標記成已附檔。summary.json 的內容已與對話中的執行摘要核對一致，無法僅靠下載檔證明下載後未被修改。
+本次依使用者提供的桌面原檔加入11張截圖，直接複製並改檔名，未修改圖片內容，桌面原檔保留。核對原檔與Repo副本SHA-256一致。勾選只表示對應畫面已附，不代表完整安全、逐列一致性或獨立重跑驗收。summary.json的內容已與對話中的執行摘要核對一致，無法僅靠下載檔證明下載後未被修改。
 
 ## 掃描量的解讀
 
 本次回報 CSV 6.46 KB、Parquet 1.13 KB，依畫面四捨五入值計算減少約 82.5%。此為 133 筆合成資料的相同彙總查詢，不等於實際帳單降低 82.5%，也未單獨測試分區篩選效果。小資料量不足以外推大型系統的速度與成本。
+
+## 本次新增截圖
+
+加入日期：2026-11-05。來源為使用者提供的桌面原檔，日期僅表示整理加入時間。
+
+|圖片|原始檔名|可證明的事項與限制|
+|---|---|---|
+|[athena_raw_join_validation.png](screenshots/athena_raw_join_validation.png)|截圖 2026-11-05 02.04.49_0.png|raw三表JOIN成功，133筆、28位有交易客戶、總額1183360.00|
+|[glue_job_succeeded.jpg](screenshots/glue_job_succeeded.jpg)|messageImage_1793816411355_0.jpg|Job成功，畫面顯示2 DPUs、G.1X、Glue 6.0、0重試|
+|[s3_customers_parquet.jpg](screenshots/s3_customers_parquet.jpg)|messageImage_1793816517845_0.jpg|同run_id下customers的Snappy Parquet檔，未顯示交易年月分區目錄|
+|[processed_crawler_completed.jpg](screenshots/processed_crawler_completed.jpg)|messageImage_1793817723468_0.jpg|Crawler Completed，3 table changes、10 partition changes|
+|[glue_catalog_six_tables.jpg](screenshots/glue_catalog_six_tables.jpg)|messageImage_1793817781577_0.jpg|raw／processed共六表與CSV／Parquet分類，Location欄位截斷|
+|[athena_parquet_validation.jpg](screenshots/athena_parquet_validation.jpg)|messageImage_1793818081815_0.jpg|processed交易查詢Completed，133筆、總額1183360.00，掃描1.13 KB|
+|[athena_risk_summary_completed.jpg](screenshots/athena_risk_summary_completed.jpg)|messageImage_1793819228028_0.jpg|模擬風險分群Completed與三組結果，SQL上半部未顯示，配合sql/03閱讀|
+|[athena_csv_scan_comparison.jpg](screenshots/athena_csv_scan_comparison.jpg)|messageImage_1793819532562_0.jpg|CSV相同CAST彙總SQL與Completed，6.46 KB、628 ms，未顯示結果列／Query ID|
+|[athena_parquet_scan_comparison.jpg](screenshots/athena_parquet_scan_comparison.jpg)|messageImage_1793819541644_0.jpg|Parquet相同CAST彙總SQL與Completed，1.13 KB、970 ms，未顯示結果列／Query ID|
+|[s3_block_public_access.jpg](screenshots/s3_block_public_access.jpg)|messageImage_1793822429660_0.jpg|10-midterm的Block all public access為On，不等於完整IAM最小權限驗收|
+|[s3_default_encryption.jpg](screenshots/s3_default_encryption.jpg)|messageImage_1793822464517_0.jpg|10-midterm預設加密類型SSE-S3，不宣稱使用SSE-KMS或已逐物件驗證|
+
+SSE-S3為畫面所示的預設加密類型。Crawler角色選擇畫面不替代S3安全設定。較早的三張raw表畫面不替代後來的六表畫面，已有通路成功圖也不重複加入。
+
+格式比較截圖可直接確認628 ms與970 ms，因此此組觀測未顯示Parquet加速。只將6.46 KB與1.13 KB用於約82.5%的掃描量減幅，不推估同比帳單節省。
