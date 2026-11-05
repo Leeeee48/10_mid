@@ -1,0 +1,27 @@
+{
+  "time": "2026-11-05T12:02:17.614582+08:00",
+  "python": "3.13.5",
+  "platform": "macOS-26.2-arm64-arm-64bit-Mach-O",
+  "source_commit": "a53c254bf84af444d09b3266b3a2922f9ff24f3d",
+  "comparisons": [
+    {
+      "file": "channel_summary.csv",
+      "groups": 4,
+      "numeric_checks": 12,
+      "status": "PASS"
+    },
+    {
+      "file": "risk_summary.csv",
+      "groups": 3,
+      "numeric_checks": 9,
+      "status": "PASS"
+    },
+    {
+      "file": "monthly_transactions.csv",
+      "groups": 10,
+      "numeric_checks": 20,
+      "status": "PASS"
+    }
+  ],
+  "scope": "local exported files, no AWS execution"
+}

@@ -1,0 +1,9 @@
+{
+  "checked_on": "2026-11-05",
+  "patterns": [
+    "AWS AKIA/ASIA access-key IDs",
+    "private-key PEM header"
+  ],
+  "findings": [],
+  "scope": "67 fetched text files and current text additions; not history, binary images, all secret formats or AWS settings"
+}
