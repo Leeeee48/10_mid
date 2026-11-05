@@ -28,7 +28,7 @@
 | 驗收 | [C 的通路與分群核對](athena_channel_risk_reconciliation.md)、[下載 CSV 與 A 基準的本機比對](evidence/local_comparison.md) |
 | 簡報 | [Canva 簡報](https://canva.link/pf18waslvx68dhv)。正式匯出檔與團隊確認版本待放入 [docs/slides](docs/slides/README.md) |
 | 提案書 | [提案交付目錄](docs/proposal/README.md)。文件已有草稿，正式確認版 PDF 尚未加入本分支 |
-| Scrum | [本分支證據清單](docs/scrum/README.md)，實際看板連結及完整歷史證據仍待補 |
+| Scrum | [Product Backlog（Google Sheets）](https://docs.google.com/spreadsheets/d/1nF0QacgfN-rp1ENfK-QaVrsW7-L-UvilPvCLgt00lBA/edit?usp=sharing)、[本分支證據清單](docs/scrum/README.md)。完整歷史證據與匯出檔仍待補 |
 | 成本 | 提案已有用量情境試算，專屬 Pricing Calculator 分享連結與核對結果待補。Calculator 首頁不算本組估算成果 |
 
 本 README 整理於 2026-11-05（Asia/Taipei），以 lee 分支內容為範圍。[AWS 交付 PR #6](https://github.com/Leeeee48/10_mid/pull/6) 的即時合併狀態以 GitHub 為準。分支上已有檔案不代表 main 已交付，完整 clone 至 AWS 的獨立重跑仍未驗收。
@@ -123,7 +123,7 @@ python fincloud_data/generate_data.py
 
 ## Scrum 與交付狀態
 
-- **正式看板／Product Backlog 連結：待 PO 與 SM 補入。**至少 8 則故事，包含驗收條件、估點、優先級、討論與負責人。
+- **Product Backlog：**[Google Sheets 任務清單](https://docs.google.com/spreadsheets/d/1nF0QacgfN-rp1ENfK-QaVrsW7-L-UvilPvCLgt00lBA/edit?usp=sharing)。故事內容、驗收條件、估點、優先級、討論與負責人由 PO 與 SM 維護。此連結不代表各欄位已完成驗收，繳交時另保存 CSV 或截圖，並確認老師與 TA 可存取。
 - [本分支 Scrum 清單](docs/scrum/README.md)尚不等於實際證據。Sprint 1–2 原始目標、逐日剩餘點數、Burndown、Retro 日期與決議仍須依實際紀錄補齊。
 - C 另整理了[固定版本的 Scrum 補充入口](https://github.com/Leeeee48/10_mid/blob/d74a26b2b346e45014e437eb0465a55b42a37bb9/docs/scrum/README.md)、[Retro 待補紀錄](https://github.com/Leeeee48/10_mid/blob/d74a26b2b346e45014e437eb0465a55b42a37bb9/docs/scrum/retrospective.md)、[業師回饋待補紀錄](https://github.com/Leeeee48/10_mid/blob/d74a26b2b346e45014e437eb0465a55b42a37bb9/docs/scrum/mentor_feedback.md)及 [PR 審查紀錄](https://github.com/Leeeee48/10_mid/blob/d74a26b2b346e45014e437eb0465a55b42a37bb9/docs/scrum/pr_review_log.md)。這些連結是其他 commit 的內容，不能視為本分支已整合或缺失歷史證據已補齊。
 - 10/29 業師回饋原文、`mentor` Issue 與 Backlog 排序調整待補，不以組員 code review 代替。期中發表後由 SM 記錄實際回饋，建立 `review` Issue，再決定 Sprint 3 優先順序。
@@ -136,19 +136,8 @@ python fincloud_data/generate_data.py
 | Sprint 4 | 錯誤隔離與重送、curated 發布、自動化設定及負向驗收 |
 | Sprint 5 | 擴大樣本，重複量測掃描量、時間與成本，完成交接 |
 
-### 尚未完成的交付
-
-- [ ] 正式看板、Backlog 匯出、Sprint 1–2 Burndown、Retro 與業師回饋證據。
-- [ ] 非原操作人員從全新 clone 到 AWS 的完整重跑及簽核。
-- [ ] [證據索引](evidence/README.md)列出的安全設定、Job／Crawler／Parquet 與查詢執行資訊附件。
-- [ ] 團隊確認的提案 PDF、簡報匯出檔及可播放 Demo，加入相應目錄並更新入口。
-- [ ] 本案專屬 Pricing Calculator 分享連結、月費與三年成本核對。
-- [ ] 老師與 TA 的 Repo 存取權、AI 聲明及實際 iLearn 繳交版本確認。
-
-課程期中 main 凍結期限為 2026-11-04 23:59（Asia/Taipei）。本次文件整理與後續提交保留實際日期，截止後補件是否計入期中由老師認定，不回填歷史進度。
-
 ## AI 使用聲明
 
-本組使用 OpenAI Codex 協助整理需求、資料欄位轉換與產生程式、品質檢查、ETL 與 SQL、CSV 比對、AWS 操作文件、圖表及提案草稿。AWS Console 由組員操作，執行成果依實際截圖與下載檔核對，AI 的本機檢查不等於重新連線 AWS 執行。
+本組使用 OpenAI Codex 協助整理需求、資料欄位轉換與產生程式、品質檢查、ETL 與 SQL、CSV 比對。AWS Console 由組員操作，執行成果依實際截圖與下載檔核對，AI 的本機檢查不等於重新連線 AWS 執行。
 
-來源、授權與模擬規則保留於資料包。組員須審查程式、數字、引用與最後交付，對內容負責。未把 AI 建議當成真實會議、業師回饋、燃盡紀錄、正式法遵結論或未執行過的驗收證據。缺少的證據維持待補。
+來源、授權與模擬規則保留於資料包。組員須審查程式、數字、引用與最後交付，對內容負責。未把 AI 建議當成真實會議、業師回饋、燃盡紀錄、正式法遵結論或未執行過的驗收證據。
