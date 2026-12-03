@@ -1,0 +1,8 @@
+customer_id,region,risk_level
+FC01,北部,低
+FC02,中部,中
+FC03,南部,高
+FC04A,東部,低
+FC04B,北部,中
+FC05,中部,低
+FC06,南部,中
