@@ -1,0 +1,130 @@
+{
+  "dataset": "FinCloud monitoring / locally generated synthetic IBM AMLSim output",
+  "license": {
+    "upstream": "Apache-2.0",
+    "license_file": "LICENSE",
+    "modification_notice": "NOTICE.txt"
+  },
+  "generator": {
+    "repository": "https://github.com/IBM/AMLSim.git",
+    "commit": "7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca",
+    "base_config": "conf.json",
+    "input_directory": "paramFiles/1K",
+    "random_seed": 20261203,
+    "python_hash_seed": 0,
+    "simulation_name": "fincloud_monitoring",
+    "total_steps": 288,
+    "smoke_steps": 40,
+    "runtime": {
+      "python": "3.11.9",
+      "packages": {
+        "numpy": "1.26.4",
+        "networkx": "1.11",
+        "decorator": "4.4.2"
+      },
+      "java": "1.8.0_514-b01",
+      "java_heap": "2g"
+    },
+    "jars": {
+      "https://people.cs.gmu.edu/~eclab/projects/mason/mason.20.jar": "9989c3ecaf288c49b2db01405fc588fb994a39a98656a2434be107f79de83a3e",
+      "https://repo.maven.apache.org/maven2/org/json/json/20180813/json-20180813.jar": "518080049ba83181914419d11a25d9bc9833a2d729b6a6e7469fa52851356da8",
+      "https://repo.maven.apache.org/maven2/it/unimi/dsi/webgraph/3.6.1/webgraph-3.6.1.jar": "648223a16a56beb41baaefd50e86f6a4890f07e147672af0027d6baa70c40723",
+      "https://repo.maven.apache.org/maven2/it/unimi/dsi/dsiutils/2.5.4/dsiutils-2.5.4.jar": "f51c098cbe2f22c5cfcc054ef21bf5eba2b9f3a88a36a3a54f92b76a6e56bfbd",
+      "https://repo.maven.apache.org/maven2/it/unimi/dsi/fastutil/8.2.3/fastutil-8.2.3.jar": "13195d70b40023c75c782e11682fa15beab4430286cdf0d7c616cf02ad2606fe",
+      "https://repo.maven.apache.org/maven2/it/unimi/dsi/sux4j/4.2.0/sux4j-4.2.0.jar": "1b3898b98fef01ba31acfc3ad49eaa6412185dbf2d70fb76b838b364edefaa5f",
+      "https://repo.maven.apache.org/maven2/com/martiansoftware/jsap/2.1/jsap-2.1.jar": "331746fa62cfbc3368260c5a2e660936ad11be612308c120a044e120361d474e",
+      "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.jar": "18c4a0095d5c1da6b817592e767bb23d29dd2f560ad74df75ff3961dbde25b79",
+      "https://repo.maven.apache.org/maven2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+      "https://repo.maven.apache.org/maven2/mysql/mysql-connector-java/5.1.48/mysql-connector-java-5.1.48.jar": "56e26caaa3821f5ae4af44f9c74f66cf8b84ea01516ad3803cbb0e9049b6eca8"
+    }
+  },
+  "configuration": {
+    "path": "config.json",
+    "sha256": "f3d23624ac27a328de3dcbbfb0959065bff2ed1b746d53a8a261056fe2212c1e"
+  },
+  "effective_amlsim_config": "source/amlsim_config.json",
+  "source": {
+    "account_rows": 1446,
+    "customer_ids": 1446,
+    "transaction_log_rows": 65496,
+    "source_transaction_types": {
+      "TRANSFER": 65496
+    },
+    "source_transaction_isSAR_counts": {
+      "0": 65434,
+      "1": 62
+    },
+    "logged_step_min": 0,
+    "logged_step_max": 287,
+    "excluded_transaction_rows_by_type": {},
+    "retained_transactions": 65496,
+    "sha256_by_path": {
+      "source/amlsim_config.json": "d543be18489df3b42e8ea0d6e35979b5fc2ec7b237aa057691c39d1a81ee79bb",
+      "source/amlsim_output/accounts.csv": "f68e2f104ab525e77165511b0512c0ed80837ce5b1c87035afa1249ec2addac4",
+      "source/amlsim_output/tx_log.csv": "5c670b3ec50b2fe7ef1a012f11d76b158cad8bbf38186a0a23f2dbbfdb22ba05"
+    }
+  },
+  "table_rows": {
+    "customers": 1446,
+    "accounts": 1446,
+    "transactions": 65496
+  },
+  "conversion": {
+    "settings": {
+      "seed": 20261204,
+      "start_local": "2026-12-01 09:00:00",
+      "timezone": "Asia/Taipei",
+      "utc_offset": "+08:00",
+      "seconds_per_step": 60,
+      "amount_multiplier": "100",
+      "amount_currency": "TWD",
+      "excluded_transaction_types": [
+        "CASH-IN",
+        "CASH-OUT"
+      ],
+      "region": [
+        "北部",
+        "中部",
+        "南部",
+        "東部"
+      ],
+      "risk_level": [
+        "低",
+        "中",
+        "高"
+      ],
+      "account_type": [
+        "活期存款",
+        "薪資轉帳"
+      ],
+      "channel": [
+        "ATM",
+        "網銀",
+        "行動銀行",
+        "臨櫃"
+      ]
+    },
+    "customer_id": "MC plus numeric suffix of CUSTOMER_ID, minimum width 4",
+    "account_id": "MA plus ACCOUNT_ID, minimum width 4; transactions use paying account nameOrig",
+    "transaction_id": "MT plus the 1-based tx_log.csv data-record number, minimum width 6",
+    "timestamp": "start_local + step × seconds_per_step + SHA-256 offset within the step",
+    "amount": "exact Decimal of printed tx_log.csv amount × amount_multiplier, two decimal places",
+    "category_and_offset_hash": "unsigned big-endian SHA-256 of UTF-8 seed:field:key modulo value count",
+    "category_keys": {
+      "region": "CUSTOMER_ID",
+      "risk_level": "CUSTOMER_ID",
+      "account_type": "ACCOUNT_ID",
+      "channel": "tx_log.csv data-record number"
+    },
+    "time_offset_key": "field=time, key=tx_log.csv data-record number",
+    "excluded_from_monitoring_tables": [
+      "nameDest",
+      "isSAR",
+      "alertID",
+      "IS_SAR",
+      "balances",
+      "source type"
+    ]
+  },
+  "fixture_origin": "Hand-authored from fixed-window specifications before SQL evaluation"
+}
