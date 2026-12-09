@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#15272e">
+  <title>FinCloud｜交易監控</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="FinCloud 監控總覽">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>FinCloud</strong><small>交易監控工作台</small></span>
+      </a>
+      <nav aria-label="主要導覽">
+        <a href="#overview" data-route="overview"><span class="icon icon-grid" aria-hidden="true"></span>監控總覽</a>
+        <a href="#queue" data-route="queue"><span class="icon icon-list" aria-hidden="true"></span>待查清單<span id="nav-count" class="nav-count" hidden></span></a>
+        <a href="#rules" data-route="rules"><span class="icon icon-info" aria-hidden="true">i</span>規則與來源</a>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="connection"><i></i>AWS 未連線</span>
+        <span>本機環境 · 每日批次初篩</span>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header class="topbar">
+        <div class="crumb"><span>交易監控</span><span aria-hidden="true">/</span><strong id="breadcrumb">監控總覽</strong></div>
+        <div class="topbar-right">
+          <span class="timezone">Asia/Taipei · UTC+08</span>
+          <button class="button primary" id="open-import"><span class="icon icon-upload" aria-hidden="true"></span>匯入資料</button>
+        </div>
+      </header>
+      <div class="content">
+        <div id="batch-feedback" class="feedback" aria-live="polite" role="status" hidden></div>
+
+        <div id="overview">
+          <section class="page-title">
+            <h1>交易監控總覽</h1>
+            <p>確認目前批次，從待查清單開始人工初篩。</p>
+          </section>
+          <section class="batch-card" aria-labelledby="batch-heading">
+            <div class="batch-content">
+              <div class="batch-title">
+                <span class="icon icon-stack" aria-hidden="true"></span>
+                <div><h2 id="batch-heading">目前批次</h2><strong id="batch-title">尚未匯入</strong></div>
+              </div>
+              <div class="batch-meta"><span>資料時間範圍</span><strong id="batch-time">—</strong></div>
+              <div class="batch-meta"><span>資料來源模式</span><strong id="batch-mode">瀏覽器依交易資料計算</strong></div>
+              <button type="button" class="button batch-link" id="open-batch" disabled>批次資訊<span aria-hidden="true">↗</span></button>
+            </div>
+          </section>
+          <section class="metrics" aria-label="目前批次統計">
+            <article class="metric">
+              <div><span class="metric-icon icon icon-file" aria-hidden="true"></span><h2>交易筆數</h2></div>
+              <p id="metric-transactions">—</p><small>目前批次的交易</small>
+            </article>
+            <article class="metric">
+              <div><span class="metric-icon icon icon-target" aria-hidden="true"></span><h2>去重案件數</h2></div>
+              <p id="metric-cases">—</p><small>依付款帳戶與時間窗合併</small>
+            </article>
+            <article class="metric">
+              <div><span class="metric-icon icon icon-users" aria-hidden="true"></span><h2>涉及帳戶數</h2></div>
+              <p id="metric-accounts">—</p><small>去重後的待查帳戶</small>
+            </article>
+            <article class="metric amount-metric">
+              <div><span class="metric-icon icon icon-money" aria-hidden="true">$</span><h2>交易總額</h2></div>
+              <p id="metric-total">—</p><small>模擬 TWD</small>
+            </article>
+          </section>
+        </div>
+
+        <section id="queue" class="queue-section" aria-labelledby="queue-heading">
+          <div class="queue-heading">
+            <div><h2 id="queue-heading">待查清單</h2><p id="queue-caption">依帳戶、交易編號、日期與人工覆核狀態查找案件。</p></div>
+            <a class="button secondary" href="#queue" id="full-queue">開啟清單 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="queue-card">
+            <form id="filters" class="filters" role="search">
+              <label class="field search-field">搜尋<span class="search-wrap"><span class="icon icon-search" aria-hidden="true"></span><input type="search" id="filter-query" placeholder="帳戶或交易編號" autocomplete="off"></span></label>
+              <label class="field">開始日期<input type="date" id="filter-start"></label>
+              <label class="field">結束日期<input type="date" id="filter-end"></label>
+              <label class="field status-field">覆核狀態<select id="filter-status"><option value="">全部狀態</option><option value="pending">待覆核</option><option value="followup">待追查</option><option value="reviewed">已覆核</option></select></label>
+              <div class="filter-actions"><button class="button quiet" id="clear-filters" type="button">清除篩選</button><button class="button secondary" id="export" type="button" disabled><span class="icon icon-download" aria-hidden="true"></span>匯出 CSV</button></div>
+            </form>
+            <p id="filter-error" class="filter-error" role="alert" hidden></p>
+            <div class="table-wrap">
+              <table class="case-table" aria-label="待查案件">
+                <thead><tr><th scope="col">付款帳戶</th><th scope="col">時間窗起訖</th><th scope="col">規則</th><th scope="col" class="number">交易筆數</th><th scope="col" class="number">總額（模擬 TWD）</th><th scope="col">覆核狀態</th><th scope="col"><span class="sr-only">明細入口</span></th></tr></thead>
+                <tbody id="case-rows"></tbody>
+              </table>
+              <div id="empty-results" class="empty-state" hidden><span class="icon icon-search" aria-hidden="true"></span><strong id="empty-title"></strong><span id="empty-text"></span></div>
+            </div>
+            <div class="pagination">
+              <span id="results-label" aria-live="polite">尚無批次</span>
+              <div class="page-actions">
+                <label>每頁 <select id="page-size" aria-label="每頁案件數"><option value="2">2</option><option selected value="10">10</option><option value="25">25</option><option value="50">50</option></select> 筆</label>
+                <button class="button page-button" id="page-prev" aria-label="上一頁" type="button" disabled>‹</button>
+                <span id="page-number">1 / 1</span>
+                <button class="button page-button" id="page-next" aria-label="下一頁" type="button" disabled>›</button>
+              </div>
+            </div>
+          </div>
+          <div class="notice"><span class="icon icon-info" aria-hidden="true">i</span><p>規則命中僅代表待查線索。<strong>已覆核</strong>不代表已排除洗錢風險。</p><a href="#rules">查看規則與來源 <span aria-hidden="true">→</span></a></div>
+        </section>
+
+        <section id="rules" hidden>
+          <div class="page-title"><h1>規則與來源說明</h1><p>查看案件產生條件、資料來源與操作限制。</p></div>
+          <div class="rule-grid">
+            <article class="info-card">
+              <div class="info-label"><span class="rule-code">TXN_COUNT_10M</span> <span id="rule-version"></span></div>
+              <h2>固定 10 分鐘交易筆數</h2>
+              <p>同一付款帳戶於單一固定 10 分鐘時間窗內有至少 5 筆交易，即產生一件待查案件。</p>
+              <dl class="definitions">
+                <div><dt>分組方式</dt><dd>付款帳戶＋時間窗起點</dd></div>
+                <div><dt>時間窗</dt><dd>每小時 00、10、20、30、40、50 分起算（Asia/Taipei）</dd></div>
+                <div><dt>邊界</dt><dd>包含起點，排除終點。10:10:00 屬於 10:10–10:20。</dd></div>
+                <div><dt>金額</dt><dd>供明細及彙總，使用整數分精確累加。</dd></div>
+              </dl>
+              <p class="muted">規則只讀取交易表。風險標籤及預期結果檔不參與案件計算。</p>
+            </article>
+            <article class="info-card">
+              <h2>資料來源模式</h2>
+              <dl class="definitions sources">
+                <div><dt><span class="status-dot active-dot"></span>瀏覽器依交易資料計算</dt><dd>現行模式。交易 CSV 於本機驗證及運算。</dd></div>
+                <div><dt><span class="status-dot"></span>匯入 Athena 結果</dt><dd>交換格式待團隊確認，第一版尚未開放。AWS 未連線，無即時同步。</dd></div>
+              </dl>
+              <h3>合成資料</h3>
+              <p>A 提供的測試交易為人工編寫案例。正式合成交易由 IBM AMLSim 輸出轉換，時間間距、金額單位及通路分布用於教學模擬。</p>
+              <a href="https://github.com/Leeeee48/10_mid/blob/main/fincloud_data/04_monitoring/README.md" target="_blank" rel="noopener">查看 A 的資料交付說明 ↗</a>
+            </article>
+            <article class="info-card wide"><h2>人工覆核與使用限制</h2>
+              <p>覆核註記只在目前瀏覽器與網站網址可用，依批次與案件隔離，無多人共用或跨裝置同步。已覆核表示完成一次人工處理，仍可能存在洗錢風險。</p>
+              <p>本工具供每日批次人工初篩。規則命中僅供查證線索，無自動封鎖、申報或洗錢判定功能。請使用合成交易資料。</p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="footer"><span>FinCloud</span><span>合成資料 · 批次人工初篩</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="import-dialog" class="dialog import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head"><div><h2 id="import-title">匯入交易資料</h2><p>CSV 會在此瀏覽器驗證並計算待查案件。</p></div><form method="dialog"><button class="button close-button" aria-label="關閉匯入視窗">×</button></form></div>
+    <div class="dialog-body">
+      <div id="import-feedback" class="feedback" aria-live="polite" hidden></div>
+      <form id="upload-form" class="file-panel">
+        <label for="transaction-file">選擇交易 CSV</label>
+        <div class="upload-controls"><input id="transaction-file" type="file" accept=".csv,text/csv" required><button type="submit" class="button primary" data-import-action>開始匯入</button></div>
+        <small>UTF-8 · 交易時間採 Asia/Taipei · 全批成功後更新目前資料</small>
+      </form>
+      <div class="samples">
+        <h3>A 提供的合成資料</h3>
+        <button type="button" id="load-fixture" class="button sample-button" data-import-action><span><strong>測試交易</strong><small>人工編寫的驗收案例</small></span><span aria-hidden="true">→</span></button>
+        <button type="button" id="load-formal" class="button sample-button" data-import-action><span><strong>正式合成交易</strong><small>IBM AMLSim 輸出轉換</small></span><span aria-hidden="true">→</span></button>
+      </div>
+      <p class="muted">匯入 Athena 結果尚未開放 · AWS 未連線</p>
+    </div>
+  </dialog>
+
+  <dialog id="batch-dialog" class="dialog" aria-labelledby="batch-dialog-title">
+    <div class="dialog-head"><div><h2 id="batch-dialog-title">批次資訊</h2><p id="batch-dialog-name"></p></div><form method="dialog"><button class="button close-button" aria-label="關閉批次資訊">×</button></form></div>
+    <div class="dialog-body"><dl class="definitions" id="batch-details"></dl></div>
+  </dialog>
+
+  <dialog id="detail-dialog" class="dialog drawer" aria-labelledby="detail-title">
+    <div class="dialog-head">
+      <div><div class="detail-label">案件明細</div><h2 id="detail-title">付款帳戶</h2><p id="detail-window"></p></div>
+      <form method="dialog"><button class="button close-button" aria-label="關閉案件明細">×</button></form>
+    </div>
+    <div class="dialog-body" id="detail-body">
+      <section class="detail-section reason"><h3>觸發原因</h3><p id="detail-reason"></p><dl class="definitions compact" id="detail-meta"></dl></section>
+      <section class="detail-section review-section">
+        <div class="review-heading"><h3>人工覆核</h3><span id="review-badge"></span></div>
+        <p class="muted">註記僅供目前瀏覽器使用，無多人共用或跨裝置同步。已覆核不代表已排除洗錢風險。</p>
+        <form id="review-form">
+          <label class="field">覆核狀態<select id="review-status"><option value="pending">待覆核</option><option value="followup">待追查</option><option value="reviewed">已覆核</option></select></label>
+          <label class="field">覆核筆記<textarea id="review-note" rows="3" maxlength="2000" placeholder="記錄覆核理由或後續查證事項"></textarea></label>
+          <div class="review-actions"><button class="button primary" type="submit">儲存覆核</button><button class="button quiet" type="button" id="clear-review" disabled>清除註記</button></div>
+          <p id="review-saved" class="muted"></p>
+          <div id="review-feedback" class="feedback" aria-live="polite" hidden></div>
+        </form>
+      </section>
+      <section class="detail-section"><h3>相關交易 <span id="detail-txn-count"></span></h3>
+        <div class="table-wrap detail-table-wrap"><table aria-label="時間窗內的所有交易"><thead><tr><th>交易編號</th><th>交易時間</th><th>通路</th><th class="number">金額（模擬 TWD）</th></tr></thead><tbody id="detail-transactions"></tbody></table></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="clear-dialog" class="dialog confirm-dialog" aria-labelledby="clear-title">
+    <div class="dialog-head"><div><h2 id="clear-title">清除這筆覆核註記？</h2><p>此案件將回到待覆核，原筆記及儲存時間會一併清除。</p></div></div>
+    <form method="dialog" class="confirm-actions"><button class="button secondary" value="cancel" autofocus>取消</button><button class="button danger" value="clear">確認清除</button></form>
+  </dialog>
+</body>
+</html>
