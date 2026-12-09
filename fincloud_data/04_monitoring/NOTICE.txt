@@ -1,0 +1,15 @@
+Source: IBM/AMLSim, commit 7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca
+https://github.com/IBM/AMLSim
+Upstream repository license: Apache License, Version 2.0. See LICENSE.
+
+FinCloud generated the synthetic AMLSim outputs in source/amlsim_output locally
+with the upstream Python graph generator and Java simulator. They are retained
+as emitted. The effective run configuration is recorded in source/amlsim_config.json.
+The launcher adapts Python's set sampling, NetworkX 1.11's fractions.gcd import,
+and CSV newline handling. No upstream source files were changed.
+
+FinCloud's derived tables project the graph account and customer IDs and payer,
+map simulation steps to a seeded synthetic Taipei calendar, scale the printed
+amounts for a simulated TWD scenario, and assign synthetic regions, risk
+categories, account types and channels. Fixtures and expected alerts were
+authored for the course's fixed-window rule. This is synthetic course data.

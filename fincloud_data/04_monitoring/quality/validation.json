@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checks": {
+    "minimum_transactions": {
+      "minimum": 50000,
+      "actual": 65496,
+      "passed": true
+    },
+    "exact_headers_and_required_fields": true,
+    "unique_primary_keys": {
+      "customers": true,
+      "accounts": true,
+      "transactions": true
+    },
+    "account_customer_foreign_keys": true,
+    "transaction_account_foreign_keys": true,
+    "valid_local_timestamps": true,
+    "positive_decimal_18_2_with_two_decimal_places": true,
+    "valid_category_values": true,
+    "fixture_data_integrity": true,
+    "fixture_alerts": {
+      "cases": 6,
+      "expected_alerts": 3,
+      "passed": true
+    }
+  },
+  "reproducibility": {
+    "passed": true,
+    "mode": "two_fresh_amlsim_runs",
+    "files_compared": 17,
+    "comparison": "SHA-256 byte equality"
+  }
+}

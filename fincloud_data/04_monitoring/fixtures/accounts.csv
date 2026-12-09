@@ -1,0 +1,8 @@
+account_id,customer_id,account_type
+FA01,FC01,活期存款
+FA02,FC02,薪資轉帳
+FA03,FC03,活期存款
+FA04A,FC04A,薪資轉帳
+FA04B,FC04B,活期存款
+FA05,FC05,薪資轉帳
+FA06,FC06,活期存款

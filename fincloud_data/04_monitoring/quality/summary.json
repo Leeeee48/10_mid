@@ -1,0 +1,36 @@
+{
+  "raw": {
+    "rows": {
+      "customers": 1446,
+      "accounts": 1446,
+      "transactions": 65496
+    },
+    "transactions": {
+      "amount_currency": "TWD",
+      "amount_min": "42.00",
+      "amount_max": "99999.00",
+      "amount_total": "3591771266.00",
+      "timezone": "Asia/Taipei",
+      "time_min": "2026-12-01 09:00:00",
+      "time_max": "2026-12-01 13:47:59",
+      "distinct_paying_accounts": 887
+    }
+  },
+  "fixtures": {
+    "rows": {
+      "customers": 7,
+      "accounts": 7,
+      "transactions": 34
+    },
+    "transactions": {
+      "amount_currency": "TWD",
+      "amount_min": "100.01",
+      "amount_max": "600.09",
+      "amount_total": "13101.21",
+      "timezone": "Asia/Taipei",
+      "time_min": "2026-12-01 10:00:00",
+      "time_max": "2026-12-01 10:29:59",
+      "distinct_paying_accounts": 7
+    }
+  }
+}
