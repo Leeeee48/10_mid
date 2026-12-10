@@ -38,7 +38,7 @@
 - [期中回饋修正提案](docs/proposal/revision.md)：2026-11-26 規劃草稿。
 - [Sprint 3 Backlog 試算表](docs/scrum/sprint3_backlog.xlsx)與[線上連結](docs/scrum/sprint3_backlog連結)。
 - [架構圖 v2](docs/architecture/架構圖v2.png)。
-- [交易監控工作台](monitoring/README.md)與[監控資料說明](fincloud_data/04_monitoring/README.md)。
+- [交易監控工作台與 main 啟動說明](monitoring/README.md#從-main-啟動)及[監控資料說明](fincloud_data/04_monitoring/README.md)。
 
 ## 已執行的 MVP 與驗收範圍
 
