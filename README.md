@@ -33,6 +33,13 @@
 
 本 README 整理於 2026-11-05（Asia/Taipei），以 lee 分支內容為範圍。[AWS 交付 PR #6](https://github.com/Leeeee48/10_mid/pull/6) 的即時合併狀態以 GitHub 為準。分支上已有檔案不代表 main 已交付，完整 clone 至 AWS 的獨立重跑仍未驗收。
 
+## 規劃與架構文件
+
+- [期中回饋修正提案](docs/proposal/revision.md)：2026-11-26 規劃草稿。
+- [Sprint 3 Backlog 試算表](docs/scrum/sprint3_backlog.xlsx)與[線上連結](docs/scrum/sprint3_backlog連結)。
+- [架構圖 v2](docs/architecture/架構圖v2.png)。
+- [交易監控工作台與 main 啟動說明](monitoring/README.md#從-main-啟動)及[監控資料說明](fincloud_data/04_monitoring/README.md)。
+
 ## 已執行的 MVP 與驗收範圍
 
 ```text

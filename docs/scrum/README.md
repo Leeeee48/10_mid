@@ -12,3 +12,10 @@
 - [ ] 期中回饋 Issue（review）與 Sprint 3–5 目標。
 
 紀錄中請區分計畫與已完成事項，並保留日期及可查證連結。
+
+## Sprint 3 規劃檔
+
+- [Backlog 試算表](sprint3_backlog.xlsx)。
+- [Backlog 線上連結](sprint3_backlog連結)。
+
+以上為規劃資料，不代表任務已完成。
