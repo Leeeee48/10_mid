@@ -8,7 +8,7 @@
 
 專屬分享連結：[第 10 組 S3／Glue／Athena 估算](https://calculator.aws/#/estimate?id=e670b0da1149493b27e4beb7b9541b8083c1e513)。已於 2026-11-05 經使用者同意公開儲存，畫面顯示連結於 1 年後到期。
 
-[Calculator 摘要截圖](../evidence/screenshots/pricing_calculator_summary.jpg)。
+[Calculator 摘要截圖](../evidence/screenshots/pricing_calculator_summary.png)。
 
 這是固定低流量教學延伸情境，不是 133 筆 MVP 的實際帳單，也不是正式金融系統總持有成本。未部署額外 AWS 資源。
 
@@ -64,3 +64,12 @@ Data Catalog 的六張表、少量分區與請求假設位於免費中繼資料�
 - [Amazon Athena 計價](https://aws.amazon.com/athena/pricing/)
 - [Amazon S3 計價](https://aws.amazon.com/s3/pricing/)
 - [Calculator 假設與限制](https://aws.amazon.com/calculator/calculator-assumptions/)
+
+
+## C 本輪核對與來源版本
+
+C於2026-11-05讀取組員提供的[原始估算PDF](https://chatgpt.com/library?file_id=libfile_540e86a4e9988191bd1864b754bcfe11&account_id=personal)，PDF匯出時間為當日11:15:44（未標示時區），所附舊分享URL為[65c415…版本](https://calculator.aws/#/estimate?id=65c415eb8c7ea55f32ce65b507677dbcc8ef1756)。明細Glue11.00、Athena0.01、S3 0.04加總11.05；11.05×12=132.60、×36=397.80均核對一致。
+
+本文件上方的新版e670b0…連結與詳細輸入說明來自組員剛合併的main `2a130ac63b12d7deaf2cdfd7a9e8afe92846ae91`。保留兩個來源版本，不因金額相同就宣稱已逐欄確認兩份估算的完整設定一致。C本輪未重新操作Calculator或讀實際帳單；正式提案採用哪一版本，由原建立者與PO覆核確認。
+
+實際Job成功畫面可見Glue6.0；上方Calculator情境選取5.1及以下費率。這是估算情境與原執行版本的差異，應在最終覆核時確認採用的成本口徑，不能把情境假設當成本次6.0 Job實際帳單。完整AWS重跑、未計入服務及用量成長限制仍依前述範圍保留。

@@ -125,7 +125,7 @@ python fincloud_data/generate_data.py
 
 - **Product Backlog：**[Google Sheets 任務清單](https://docs.google.com/spreadsheets/d/1nF0QacgfN-rp1ENfK-QaVrsW7-L-UvilPvCLgt00lBA/edit?usp=sharing)。故事內容、驗收條件、估點、優先級、討論與負責人由 PO 與 SM 維護。此連結不代表各欄位已完成驗收，繳交時另保存 CSV 或截圖，並確認老師與 TA 可存取。
 - [本分支 Scrum 清單](docs/scrum/README.md)尚不等於實際證據。Sprint 1–2 原始目標、逐日剩餘點數、Burndown、Retro 日期與決議仍須依實際紀錄補齊。
-- C 另整理了[固定版本的 Scrum 補充入口](https://github.com/Leeeee48/10_mid/blob/d74a26b2b346e45014e437eb0465a55b42a37bb9/docs/scrum/README.md)、[Retro 待補紀錄](https://github.com/Leeeee48/10_mid/blob/d74a26b2b346e45014e437eb0465a55b42a37bb9/docs/scrum/retrospective.md)、[業師回饋待補紀錄](https://github.com/Leeeee48/10_mid/blob/d74a26b2b346e45014e437eb0465a55b42a37bb9/docs/scrum/mentor_feedback.md)及 [PR 審查紀錄](https://github.com/Leeeee48/10_mid/blob/d74a26b2b346e45014e437eb0465a55b42a37bb9/docs/scrum/pr_review_log.md)。這些連結是其他 commit 的內容，不能視為本分支已整合或缺失歷史證據已補齊。
+- C 的[Scrum入口](docs/scrum/README.md)、[Retro缺漏紀錄](docs/scrum/retrospective.md)、[業師回饋缺漏紀錄](docs/scrum/mentor_feedback.md)與[PR審查紀錄](docs/scrum/pr_review_log.md)已於本交付分支整合；歷史會議與每日點數仍缺，不以後補草案當作歷史證據。
 - 10/29 業師回饋原文、`mentor` Issue 與 Backlog 排序調整待補，不以組員 code review 代替。期中發表後由 SM 記錄實際回饋，建立 `review` Issue，再決定 Sprint 3 優先順序。
 - 每位組員至少 2 個已合併 PR 與 2 則審查留言須逐人核對。[PR 清單](https://github.com/Leeeee48/10_mid/pulls?q=is%3Apr)為即時來源，空白 Approve 或單字回應不保證符合具體審查要求。
 - Definition of Done：程式與設定完成審查合併、資料與授權齊備、正負案例符合預期、結果與基準一致、非原操作人員可按文件重跑、證據能連到固定版本，並由 QA／PO 接受。個別截圖或彙總通過不能代替全部條件。
@@ -141,3 +141,10 @@ python fincloud_data/generate_data.py
 本組使用 OpenAI Codex 協助整理需求、資料欄位轉換與產生程式、品質檢查、ETL 與 SQL、CSV 比對。AWS Console 由組員操作，執行成果依實際截圖與下載檔核對，AI 的本機檢查不等於重新連線 AWS 執行。
 
 來源、授權與模擬規則保留於資料包。組員須審查程式、數字、引用與最後交付，對內容負責。未把 AI 建議當成真實會議、業師回饋、燃盡紀錄、正式法遵結論或未執行過的驗收證據。
+
+## C 本輪部分驗收
+
+- [QA總覽與剩餘工作](docs/qa/README.md)：CSV 628ms／Parquet 970ms 的日期與Query ID已補齊，保留每次SQL與來源。
+- [本機重現紀錄](docs/qa/reproduction.md)：固定版本67個文字檔快照的6個既有測試在macOS通過；通路12＋風險9項一致，月份另20項一致。未完成git clone至AWS完整重跑與逐列交易核對。
+- [月份圖](docs/figures/monthly_transactions.svg)、[風險登錄](docs/governance/risk_register.md)、[提案C章節草稿](docs/proposal/C_sections.md)。
+- 本輪已整合main `2a130ac63b12d7deaf2cdfd7a9e8afe92846ae91`，保留組員新增的成本與截圖；成本文件分開記錄新分享版本與先前PDF來源。

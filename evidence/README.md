@@ -26,7 +26,8 @@
 - [x] 風險分類Completed與三組結果截圖已附。
 - [x] 每月分析Completed、完整SQL與10個月份結果截圖已附。此次查詢包含月份、筆數與總額，未顯示Query ID。
 - [x] CSV／Parquet相同CAST彙總SQL、Completed與Data scanned兩張截圖已附，結果重用皆關閉。
-- [ ] 該兩次查詢Query ID、原始統計及結果列匯出，裁切截圖未包含。
+- [x] CSV 628ms／Parquet 970ms的Query ID與開始時間已由Recent Queries原檔核對，見[相關查詢CSV](qa/athena_query_executions.csv)與[來源說明](qa/source.md)。
+- [ ] 這兩次彙總查詢的原始結果列CSV與精確位元組統計仍待取得；不以查詢歷史替代結果列。
 - [ ] C 的獨立重現結果、逐組核對與簽核。
 
 本次依使用者提供的桌面原檔加入11張截圖，直接複製並改檔名，未修改圖片內容，桌面原檔保留。核對原檔與Repo副本SHA-256一致。勾選只表示對應畫面已附，不代表完整安全、逐列一致性或獨立重跑驗收。summary.json的內容已與對話中的執行摘要核對一致，無法僅靠下載檔證明下載後未被修改。
@@ -68,3 +69,8 @@ SSE-S3為畫面所示的預設加密類型。Crawler角色選擇畫面不替代S
 |[交易年月分區目錄](screenshots/s3_transactions_year_month_partitions.png)|codex-clipboard-ca6746ae-bfa4-49f4-8158-1bf9e2c05d20.png|同run_id下transactions/year=2026內共10個month目錄，未開啟每個目錄內物件，未測量分區裁剪|
 
 month=10排在month=2前為名稱排序，並非月份缺漏。新增月份查詢的欄名transaction_month與既有CSV的month不同，但分組值、筆數與總額可按月份核對。
+
+
+## C 本輪本機核對與重現
+
+見[QA總覽](../docs/qa/README.md)與[驗收MD](../athena_channel_risk_reconciliation.md)。固定版本本機6個測試通過；通路／風險21項與另列月份20項皆一致；完整AWS重跑與逐列核對仍待完成。

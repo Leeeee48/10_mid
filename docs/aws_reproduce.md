@@ -41,7 +41,7 @@ Athena 選 AwsDataCatalog、fincloud_mvp、primary workgroup，查詢結果位�
 
 建立 fincloud_raw_to_parquet，類型 Spark／Python Script editor，貼入 etl/fincloud_raw_to_parquet.py。讀取 S3 CSV，與 Crawler 的欄名推斷無關。
 
-已確認 Job 成功執行。當次 Glue 版本與實際 Worker／timeout 等設定尚未取得截圖，應由 B 補錄。重現建議使用 Glue 5.0、G.1X、2 workers、Job bookmark Disable、Maximum retries 0、Job timeout 10 分鐘。這些是建議重現設定，不冒充當次設定。角色用現有 LabRole，需具備 S3 讀寫、Glue 與日誌的必要權限。若 Lab 不支援該版本或 Worker，先對照 Lab README。不要為解決錯誤任意擴權。
+已確認 Job 成功執行。使用者提供的 Runs 畫面可見 Glue 6.0、G.1X、2 DPU、0 次重試；[PR #7 的原始成功截圖](https://github.com/Leeeee48/10_mid/blob/0cca4ead3be8edf54ce489d29da1fa6b9250ebc6/evidence/screenshots/glue_job_succeeded.jpg)可追溯此觀測。完整 Job details、bookmark、timeout 與 Script 雜湊仍待 B 補錄。重現時先確認當次 Lab 可使用該版本與 Worker；若更改版本，另記實際設定，不能把建議值當成原成功值。可討論的重現設定為 G.1X、2 workers、Job bookmark Disable、Maximum retries 0、Job timeout 10 分鐘；除截圖已顯示的項目外均屬建議，未冒充原始設定。角色用現有 LabRole，需具備 S3 讀寫、Glue 與日誌的必要權限。若 Lab 不支援該版本或 Worker，先對照 Lab README。不要為解決錯誤任意擴權。
 
 Script filename 建議 fincloud_raw_to_parquet.py，Script path 設 s3://10-midterm/scripts/，Temporary path 設 s3://10-midterm/temp/。程式只需要系統提供的 JOB_NAME，不需額外 Python 套件。先 Save 再 Run。
 
@@ -85,3 +85,8 @@ Athena 每次只執行一個 SQL statement。執行 sql/00_validation_and_raw_sc
 - 保存三張圖與三則洞察，標示合成資料與模擬分類。
 - 補齊 evidence/README.md 的附件及驗收紀錄，不偽造已完成狀態。
 - 執行完確認無持續 Job／Crawler，手動結束 Lab。另保留 Repo 程式、設定與證據，供下次重現。
+
+
+## 本輪C的部分驗收（2026-11-05）
+
+本輪完成固定main版本的本機資料包測試（6個PASS）與下載彙總對帳（通路12、風險9、月份20項皆一致），並補齊628／970ms量測的查詢日期與ID，見[QA紀錄](qa/README.md)。這些是部分驗收；沒有全新clone並重新執行AWS，不變更本文件對完整重跑與逐列核對尚缺的說明。
