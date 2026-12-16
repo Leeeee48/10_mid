@@ -20,6 +20,7 @@
 
 | 項目 | 入口與狀態 |
 |---|---|
+| 交易監控工作台 | [啟動方式、批次入口與規則](monitoring/README.md) · [本機驗收紀錄](monitoring/VALIDATION.md) · 僅供合成資料人工初篩 |
 | AWS 重現 | [設定、執行順序與限制](docs/aws_reproduce.md) |
 | Glue 程式 | [fincloud_raw_to_parquet.py](etl/fincloud_raw_to_parquet.py) |
 | Athena SQL | [schema 與筆數核對](sql/00_validation_and_raw_schema.sql)、[月別](sql/01_monthly_transactions.sql)、[通路](sql/02_channel_summary.sql)、[模擬風險分群](sql/03_risk_summary.sql)、[格式比較](sql/04_csv_parquet_comparison.sql) |

@@ -51,7 +51,7 @@
                 <div><h2 id="batch-heading">目前批次</h2><strong id="batch-title">尚未匯入</strong></div>
               </div>
               <div class="batch-meta"><span>資料時間範圍</span><strong id="batch-time">—</strong></div>
-              <div class="batch-meta"><span>資料來源模式</span><strong id="batch-mode">瀏覽器依交易資料計算</strong></div>
+              <div class="batch-meta"><span>規則模式</span><strong id="active-rule-set">—</strong><span>瀏覽器依交易資料計算</span></div>
               <button type="button" class="button batch-link" id="open-batch" disabled>批次資訊<span aria-hidden="true">↗</span></button>
             </div>
           </section>
@@ -62,7 +62,7 @@
             </article>
             <article class="metric">
               <div><span class="metric-icon icon icon-target" aria-hidden="true"></span><h2>去重案件數</h2></div>
-              <p id="metric-cases">—</p><small>依付款帳戶與時間窗合併</small>
+              <p id="metric-cases">—</p><small>依案件帳戶與時間窗合併</small>
             </article>
             <article class="metric">
               <div><span class="metric-icon icon icon-users" aria-hidden="true"></span><h2>涉及帳戶數</h2></div>
@@ -81,6 +81,10 @@
             <a class="button secondary" href="#queue" id="full-queue">開啟清單 <span aria-hidden="true">↗</span></a>
           </div>
           <div class="queue-card">
+            <div id="rule-bar" class="rule-bar" hidden>
+              <div id="rule-filters" role="group" aria-label="依觸發規則篩選"></div>
+              <p id="rule-scope" class="muted"></p>
+            </div>
             <form id="filters" class="filters" role="search">
               <label class="field search-field">搜尋<span class="search-wrap"><span class="icon icon-search" aria-hidden="true"></span><input type="search" id="filter-query" placeholder="帳戶或交易編號" autocomplete="off"></span></label>
               <label class="field">開始日期<input type="date" id="filter-start"></label>
@@ -91,7 +95,7 @@
             <p id="filter-error" class="filter-error" role="alert" hidden></p>
             <div class="table-wrap">
               <table class="case-table" aria-label="待查案件">
-                <thead><tr><th scope="col">付款帳戶</th><th scope="col">時間窗起訖</th><th scope="col">規則</th><th scope="col" class="number">交易筆數</th><th scope="col" class="number">總額（模擬 TWD）</th><th scope="col">覆核狀態</th><th scope="col"><span class="sr-only">明細入口</span></th></tr></thead>
+                <thead><tr><th scope="col" id="account-col">付款帳戶</th><th scope="col">時間窗起訖</th><th scope="col">規則與待查原因</th><th scope="col" class="number" id="count-col">交易筆數</th><th scope="col" class="number">總額（模擬 TWD）</th><th scope="col">覆核狀態</th><th scope="col"><span class="sr-only">明細入口</span></th></tr></thead>
                 <tbody id="case-rows"></tbody>
               </table>
               <div id="empty-results" class="empty-state" hidden><span class="icon icon-search" aria-hidden="true"></span><strong id="empty-title"></strong><span id="empty-text"></span></div>
@@ -120,9 +124,38 @@
                 <div><dt>分組方式</dt><dd>付款帳戶＋時間窗起點</dd></div>
                 <div><dt>時間窗</dt><dd>每小時 00、10、20、30、40、50 分起算（Asia/Taipei）</dd></div>
                 <div><dt>邊界</dt><dd>包含起點，排除終點。10:10:00 屬於 10:10–10:20。</dd></div>
-                <div><dt>金額</dt><dd>供明細及彙總，使用整數分精確累加。</dd></div>
               </dl>
               <p class="muted">規則只讀取交易表。風險標籤及預期結果檔不參與案件計算。</p>
+            </article>
+            <article class="info-card">
+              <h2>獨立規則與案件合併</h2>
+              <p>每筆交易都會接受適用的規則檢查。任一條命中即入列，同一案件帳戶與時間窗只建立一件，保留所有理由。</p>
+              <dl class="definitions sources">
+                <div><dt>單筆金額測試門檻</dt><dd>單筆達 <strong id="amount-threshold"></strong> 模擬 TWD 即命中。這是教學門檻，尚未驗證實務適用性。</dd></div>
+                <div><dt>FinCloud 合成帳戶測試名單</dt><dd>版本 <strong id="watchlist-version"></strong>。以付款帳戶（account_id）和檔案提供的收款帳戶（recipient_id）精確比對 <strong id="watchlist-accounts"></strong>。任一端符合，列入該付款帳戶的案件。</dd></div>
+              </dl>
+              <p class="muted">未提供收款欄位時，名單只檢查付款方。此名單只含合成測試帳戶。</p>
+            </article>
+            <article class="info-card wide">
+              <div class="info-label">資金流規則 · 教學測試</div>
+              <h2>有收款帳戶時，檢查資金快速進出與集中收款</h2>
+              <p>每筆轉帳從付款帳戶 account_id 匯至收款帳戶 recipient_id，方向由兩端決定。這兩條規則排除自己匯給自己的交易，不受五筆門檻限制。</p>
+              <dl class="definitions sources">
+                <div><dt>快速進出 · RAPID_OUT_TEST</dt><dd id="rapid-definition"></dd></div>
+                <div><dt>集中收款 · FAN_IN_10M_TEST</dt><dd id="fan-definition"></dd></div>
+                <div><dt>合併與回查</dt><dd>依案件帳戶與固定窗起點合併理由。窗內筆數及總額包含該帳戶所有付款和規則所引用的入帳，每筆只計一次。前一窗的入帳另列為佐證。交易可能出現在不同帳戶的案件，請以總覽查看整批交易總額。</dd></div>
+              </dl>
+              <p class="muted">這些門檻供合成資料示範，尚未用實務案件校準。完整資金流批次依 AMLSim 原始交易編號補入收款帳戶，來源為 nameDest。原始單日五欄交易檔僅適用前三條規則。</p>
+            </article>
+            <article class="info-card wide">
+              <div class="info-label">歷史比較 · 教學測試</div>
+              <h2>只使用交易日前的付款紀錄建立基準</h2>
+              <p id="history-definition"></p>
+              <dl class="definitions sources">
+                <div><dt>金額偏離 · AMOUNT_DEVIATION_TEST</dt><dd id="deviation-definition"></dd></div>
+                <div><dt>新對象大額 · NEW_PAYEE_TEST</dt><dd id="new-payee-definition"></dd></div>
+              </dl>
+              <p class="muted">正式合成批次只有單日，未啟用歷史比較。另備多日合成測試檔示範，兩批資料不混用。</p>
             </article>
             <article class="info-card">
               <h2>資料來源模式</h2>
@@ -134,8 +167,8 @@
               <p>A 提供的測試交易為人工編寫案例。正式合成交易由 IBM AMLSim 輸出轉換，時間間距、金額單位及通路分布用於教學模擬。</p>
               <a href="https://github.com/Leeeee48/10_mid/blob/main/fincloud_data/04_monitoring/README.md" target="_blank" rel="noopener">查看 A 的資料交付說明 ↗</a>
             </article>
-            <article class="info-card wide"><h2>人工覆核與使用限制</h2>
-              <p>覆核註記只在目前瀏覽器與網站網址可用，依批次與案件隔離，無多人共用或跨裝置同步。已覆核表示完成一次人工處理，仍可能存在洗錢風險。</p>
+            <article class="info-card"><h2>人工覆核與使用限制</h2>
+              <p>覆核註記只在目前瀏覽器與網站網址可用，依批次、規則模式與案件隔離，無多人共用或跨裝置同步。已覆核表示完成一次人工處理，仍可能存在洗錢風險。</p>
               <p>本工具供每日批次人工初篩。規則命中僅供查證線索，無自動封鎖、申報或洗錢判定功能。請使用合成交易資料。</p>
             </article>
           </div>
@@ -150,15 +183,25 @@
     <div class="dialog-head"><div><h2 id="import-title">匯入交易資料</h2><p>CSV 會在此瀏覽器驗證並計算待查案件。</p></div><form method="dialog"><button class="button close-button" aria-label="關閉匯入視窗">×</button></form></div>
     <div class="dialog-body">
       <div id="import-feedback" class="feedback" aria-live="polite" hidden></div>
+      <label class="field import-rule-set">本次匯入的規則模式
+        <select id="rule-set"><option value="multi">多規則初篩</option><option value="density">僅交易密度（原 Athena 對帳）</option></select>
+      </label>
       <form id="upload-form" class="file-panel">
         <label for="transaction-file">選擇交易 CSV</label>
         <div class="upload-controls"><input id="transaction-file" type="file" accept=".csv,text/csv" required><button type="submit" class="button primary" data-import-action>開始匯入</button></div>
-        <small>UTF-8 · 交易時間採 Asia/Taipei · 全批成功後更新目前資料</small>
+        <small>UTF-8 · 台北時間 · 全批成功才更新。五欄交易可加 recipient_id（收款帳戶），每一列由 account_id 付款。</small>
       </form>
       <div class="samples">
-        <h3>A 提供的合成資料</h3>
-        <button type="button" id="load-fixture" class="button sample-button" data-import-action><span><strong>測試交易</strong><small>人工編寫的驗收案例</small></span><span aria-hidden="true">→</span></button>
-        <button type="button" id="load-formal" class="button sample-button" data-import-action><span><strong>正式合成交易</strong><small>IBM AMLSim 輸出轉換</small></span><span aria-hidden="true">→</span></button>
+        <h3>依上方模式載入</h3>
+        <button type="button" id="load-fixture" class="button sample-button" data-import-action><span><strong>測試交易</strong><small>原始五欄 · F01–F06 驗收案例</small></span><span aria-hidden="true">→</span></button>
+        <button type="button" id="load-formal" class="button sample-button" data-import-action><span><strong>正式合成交易</strong><small>原始五欄 · 可用於密度規則對帳</small></span><span aria-hidden="true">→</span></button>
+      </div>
+      <div class="samples">
+        <h3>以下批次自動使用多規則初篩</h3>
+        <button type="button" id="load-transfers" class="button sample-button transfer-choice" data-import-action><span><strong>完整資金流批次</strong><small>同一批正式合成交易，含收款帳戶與五條規則</small></span><span aria-hidden="true">→</span></button>
+        <button type="button" id="load-flow-fixture" class="button sample-button" data-import-action><span><strong>資金流測試交易</strong><small>跨窗轉出、集中收款與多重命中</small></span><span aria-hidden="true">→</span></button>
+        <button type="button" id="load-history-fixture" class="button sample-button" data-import-action><span><strong>歷史比較測試交易</strong><small>多日合成案例 · 金額偏離與新收款對象</small></span><span aria-hidden="true">→</span></button>
+        <button type="button" id="load-multi-fixture" class="button sample-button" data-import-action><span><strong>多規則測試交易</strong><small>單筆金額、測試名單與案件合併</small></span><span aria-hidden="true">→</span></button>
       </div>
       <p class="muted">匯入 Athena 結果尚未開放 · AWS 未連線</p>
     </div>
@@ -175,7 +218,12 @@
       <form method="dialog"><button class="button close-button" aria-label="關閉案件明細">×</button></form>
     </div>
     <div class="dialog-body" id="detail-body">
-      <section class="detail-section reason"><h3>觸發原因</h3><p id="detail-reason"></p><dl class="definitions compact" id="detail-meta"></dl></section>
+      <section class="detail-section reason"><h3>為什麼列入待查？<span>金額為模擬 TWD</span></h3><ul id="detail-reasons" class="trigger-reasons"></ul><p class="reason-caution">這些線索須由人工查證，不能據此判定洗錢。</p><dl class="definitions compact" id="detail-meta"></dl></section>
+      <section class="detail-section">
+        <h3>相關交易 <span id="detail-txn-count"></span></h3>
+        <p class="muted" id="detail-basis" hidden></p>
+        <div class="table-wrap detail-table-wrap"><table aria-label="相關交易與跨窗佐證"><thead><tr><th>交易編號</th><th>交易時間</th><th id="flow-col" hidden>付款 → 收款</th><th>通路</th><th class="number">金額（模擬 TWD）</th></tr></thead><tbody id="detail-transactions"></tbody></table></div>
+      </section>
       <section class="detail-section review-section">
         <div class="review-heading"><h3>人工覆核</h3><span id="review-badge"></span></div>
         <p class="muted">註記僅供目前瀏覽器使用，無多人共用或跨裝置同步。已覆核不代表已排除洗錢風險。</p>
@@ -187,15 +235,13 @@
           <div id="review-feedback" class="feedback" aria-live="polite" hidden></div>
         </form>
       </section>
-      <section class="detail-section"><h3>相關交易 <span id="detail-txn-count"></span></h3>
-        <div class="table-wrap detail-table-wrap"><table aria-label="時間窗內的所有交易"><thead><tr><th>交易編號</th><th>交易時間</th><th>通路</th><th class="number">金額（模擬 TWD）</th></tr></thead><tbody id="detail-transactions"></tbody></table></div>
-      </section>
+
     </div>
   </dialog>
 
   <dialog id="clear-dialog" class="dialog confirm-dialog" aria-labelledby="clear-title">
-    <div class="dialog-head"><div><h2 id="clear-title">清除這筆覆核註記？</h2><p>此案件將回到待覆核，原筆記及儲存時間會一併清除。</p></div></div>
-    <form method="dialog" class="confirm-actions"><button class="button secondary" value="cancel" autofocus>取消</button><button class="button danger" value="clear">確認清除</button></form>
+    <div class="dialog-head"><div><h2 id="clear-title">清除這筆覆核註記？</h2><p id="clear-description">此案件將回到待覆核，原筆記及儲存時間會一併清除。</p></div></div>
+    <form method="dialog" class="confirm-actions"><button class="button secondary" value="cancel" autofocus>取消</button><button id="confirm-clear" class="button danger" value="clear">確認清除</button></form>
   </dialog>
 </body>
 </html>

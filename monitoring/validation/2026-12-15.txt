@@ -1,0 +1,163 @@
+FinCloud  |  2026-12-15  |  Asia/Taipei  |  Codex-assisted local checks
+c1bad10a5d39f864f634e8013c65fe60aa88b4c8
+ProductName:		macOS
+ProductVersion:		26.2
+BuildVersion:		25C56
+arm64
+v25.2.1
+Python 3.13.5
+Google Chrome 159.0.8154.59
+
+[Data package]
+PASS: 65,496 transactions and fixtures F01-F06
+
+[Node.js]
+✔ A 的原始 34 筆交易和 3 筆外部預期結果完全相符 (4.970083ms)
+✔ F01–F06、相同時間不同交易與固定窗邊界 (0.679333ms)
+✔ 未達五筆仍可命中單筆金額或測試名單，同窗的理由合併且可匯出 (1.360125ms)
+✔ 加入多規則後，同一視窗仍可同時命中密度，且測試名單精確比對 (0.412875ms)
+✔ 日期、金額、必要欄位、重複 ID 及壞 CSV 一律拒收 (0.4795ms)
+✔ CSV 引號、BOM、字串 ID、0 件成功及十進位精度 (0.086167ms)
+✔ 依帳戶、交易編號、日期、覆核狀態篩選並匯出完整篩選結果 (0.446625ms)
+✔ 正式批次以原檔驗證筆數及合計 (183.227917ms)
+✔ 快速進出獨立命中，跨窗入帳可搜尋且不重複加總，逾時及重複付款者不命中 (0.645958ms)
+✔ 只有一筆匯給測試名單也會入列，收付款雙方命中只計一次並匯出命中欄位 (0.271209ms)
+✔ 快速進出使用嚴格先後、10 分鐘含終點、90% 與 100% 含邊界，每筆入帳最多配對一次 (0.214084ms)
+✔ 集中收款依不同付款帳戶及固定窗計算，不計自轉；同窗五規則合併、引用交易不重複 (0.542792ms)
+✔ 歷史平均只採前 30 個日曆日，冷啟動、已知對象與重複付款不誤觸 (1.370375ms)
+✔ 正式批次核對來源及完整規則，保留原始五欄基準；來源異動時停止合併 (576.516916ms)
+✔ 三份教學檔逐案核對，另以已知正常的大額付款觀察固定門檻誤報 (0.999709ms)
+ℹ 指定應入列情境漏列 0/10，指定不入列情境誤列 0/5
+ℹ 另設已核實的正常大額付款，固定金額規則仍列入 1/1，人工需補查交易背景。
+✔ Python 比對工具能拒絕漏列、多列、重複、錯誤版本、批次及證據 (478.574875ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 843.602709
+
+[Chrome export / fixture]
+Mode: multi | Comparison: full
+SHA-256: b28f2c133517df7f31b419af5b67fc1291526c75463dd4262cd2994ec5b9c33a
+Transactions: 34 | Cases: 3 | Accounts: 3 | Simulated TWD: 13,101.21
+Rules: {'TXN_COUNT_10M': 3}
+F01: OK (false)
+F02: OK (true)
+F03: OK (true)
+F04: OK (false)
+F05: OK (false)
+F06: OK (true)
+Missing 0, extra 0, duplicate rows 0, different 0.
+Browser export: 3 cases matched.
+
+[Chrome export / density]
+Mode: density | Comparison: full
+SHA-256: 623f08668e0218011ebaa92e6c731f5163722ebc2325dbb062740ebbd275bb4b
+Transactions: 65,496 | Cases: 3,178 | Accounts: 297 | Simulated TWD: 3,591,771,266.00
+Rules: {'TXN_COUNT_10M': 3178}
+Missing 0, extra 0, duplicate rows 0, different 0.
+Browser export: 3,178 cases matched.
+
+[Chrome export / formal]
+Mode: multi | Comparison: full
+SHA-256: 623f08668e0218011ebaa92e6c731f5163722ebc2325dbb062740ebbd275bb4b
+Transactions: 65,496 | Cases: 3,718 | Accounts: 551 | Simulated TWD: 3,591,771,266.00
+Rules: {'TXN_AMOUNT_TEST': 718, 'TXN_COUNT_10M': 3178}
+Missing 0, extra 0, duplicate rows 0, different 0.
+Browser export: 3,718 cases matched.
+
+[Chrome export / transfers]
+Mode: multi | Comparison: full
+SHA-256: 1177ace8e22a8bc76d08d468887376684b9e45454f2374e53179c153323c1484
+Transactions: 65,496 | Cases: 7,300 | Accounts: 697 | Simulated TWD: 3,591,771,266.00
+Rules: {'FAN_IN_10M_TEST': 3224, 'RAPID_OUT_TEST': 1649, 'TXN_AMOUNT_TEST': 718, 'TXN_COUNT_10M': 3178}
+Missing 0, extra 0, duplicate rows 0, different 0.
+Browser export: 7,300 cases matched.
+
+[Chrome export / demo]
+Mode: multi | Comparison: full
+SHA-256: 5a627aefe17a8041d598896468cf7fd3cd059e8069eedd662162c0365cd310c7
+Transactions: 8 | Cases: 3 | Accounts: 2 | Simulated TWD: 297,920.00
+Rules: {'PAYER_WATCHLIST_TEST': 2, 'TXN_AMOUNT_TEST': 2}
+Missing 0, extra 0, duplicate rows 0, different 0.
+Browser export: 3 cases matched.
+
+[Chrome export / flow]
+Mode: multi | Comparison: full
+SHA-256: 25348e41ec50ac2c4df6e0cd2e50c7a6c16184bebcce4773cc22610f6bc2f3ee
+Transactions: 12 | Cases: 4 | Accounts: 4 | Simulated TWD: 559,510.00
+Rules: {'ACCOUNT_WATCHLIST_TEST': 2, 'FAN_IN_10M_TEST': 1, 'RAPID_OUT_TEST': 2, 'TXN_AMOUNT_TEST': 2}
+Missing 0, extra 0, duplicate rows 0, different 0.
+Browser export: 4 cases matched.
+
+[Chrome export / history]
+Mode: multi | Comparison: full
+SHA-256: ae701b794347a3f4ee8fbdfcab687639364802752269e48ed3092e05bdec28b2
+Transactions: 47 | Cases: 3 | Accounts: 2 | Simulated TWD: 2,480,000.00
+Rules: {'AMOUNT_DEVIATION_TEST': 2, 'NEW_PAYEE_TEST': 2}
+Missing 0, extra 0, duplicate rows 0, different 0.
+Browser export: 3 cases matched.
+
+[Chrome export / note]
+Mode: multi | Comparison: filtered subset
+SHA-256: b28f2c133517df7f31b419af5b67fc1291526c75463dd4262cd2994ec5b9c33a
+Transactions: 34 | Cases: 3 | Accounts: 3 | Simulated TWD: 13,101.21
+Rules: {'TXN_COUNT_10M': 3}
+F01: OK (false)
+F02: OK (true)
+F03: OK (true)
+F04: OK (false)
+F05: OK (false)
+F06: OK (true)
+Missing 0, extra 0, duplicate rows 0, different 0.
+Browser export: 1 cases matched.
+
+[Chrome CSV SHA-256, full exports]
+6975b6b22d35dda31d820c30c3a4b5d291f2a8574884af131a934f6af8bcf964  fincloud-cases-b28f2c1335-multi (1).csv
+ad9dd0841bd4434294a0f92081e11d24466a26248630a9b786361e3cb5943140  fincloud-cases-623f08668e (5).csv
+c0e18f5bbaa25f603bf757a45285447fcc8445b21835cc9f211404bb44ec8819  fincloud-cases-623f08668e-multi (2).csv
+d2ca9e615774d3e8ae41807c96a9514a1555afd300661e7fdb300ff73b9f364f  fincloud-cases-1177ace8e2-multi (1).csv
+e0da8fe12a17f66d5be7c4d2b26f3268261c5e24200b3498f0fc7665e59d12e7  fincloud-cases-25348e41ec-multi (1).csv
+9932b0de97fea5cfbb89e3e51341025b219cd595e5b61ccb249451b3906ad065  fincloud-cases-ae701b7943-multi.csv
+991c75b209a5ca2d688bcd3acb3bc8f4da196d25b0015f51d2370dfbdec35c31  fincloud-cases-5a627aefe1-multi (1).csv
+
+[Athena CSV / density only / f7a076ba-b16b-4f14-8a9c-0f3dfc660a5b]
+{
+  "transaction_sha256": "623f08668e0218011ebaa92e6c731f5163722ebc2325dbb062740ebbd275bb4b",
+  "athena_csv_sha256": "a9751bb82d9c3092378839c6f4871a9e2551c5cd1c0d270f43edb4cd0323c396",
+  "transactions": 65496,
+  "transaction_total_twd": "3591771266.00",
+  "local_cases": 3178,
+  "athena_csv_rows": 3178,
+  "expected_run_id": "20261209T153720Z_7963b958",
+  "actual_run_ids": [
+    "20261209T153720Z_7963b958"
+  ],
+  "athena_assumed_timezone": "Asia/Taipei",
+  "reference_timezone": "Asia/Taipei",
+  "key_fields": [
+    "account_id",
+    "window_start",
+    "rule_id"
+  ],
+  "matches": 3178,
+  "missing": 0,
+  "extra": 0,
+  "duplicate_keys": 0,
+  "duplicate_rows": 0,
+  "differing_cases": 0,
+  "field_differences": {
+    "window_end": 0,
+    "transaction_count": 0,
+    "total_amount": 0,
+    "rule_version": 0
+  },
+  "missing_keys": [],
+  "extra_keys": [],
+  "duplicate_key_details": [],
+  "field_difference_details": [],
+  "passed": true
+}
