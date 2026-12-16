@@ -1,4 +1,4 @@
-import { RULE, STATUSES, filterCases, formatAmount, exportCases, processBatch } from './monitoring.mjs';
+import { RULE, AMOUNT_RULE, WATCH_RULE, RAPID_RULE, FAN_IN_RULE, HISTORY, DEVIATION_RULE, NEW_PAYEE_RULE, STATUSES, rulesFor, filterCases, formatAmount, explainTrigger, exportCases, processBatch } from './monitoring.mjs';
 
 const $ = id => document.getElementById(id);
 const formatCount = new Intl.NumberFormat('zh-TW').format;
@@ -8,13 +8,20 @@ const formatSaved = new Intl.DateTimeFormat('sv-SE', {
 });
 const samples = {
   fixture: { title: '測試交易', path: '../fincloud_data/04_monitoring/fixtures/transactions.csv' },
+  'multi-fixture': { title: '多規則測試交易', multi: true, path: './tests/multi-rule-transactions.csv' },
+  transfers: { title: '完整資金流批次', path: '../fincloud_data/04_monitoring/raw/transactions.csv', multi: true },
+  'history-fixture': { title: '歷史比較測試交易', path: './tests/history-transactions.csv', multi: true },
+  'flow-fixture': { title: '資金流測試交易', path: './tests/flow-transactions.csv', multi: true },
   formal: { title: '正式合成交易', path: '../fincloud_data/04_monitoring/raw/transactions.csv' },
 };
+const ruleSetLabels = { multi: '多規則初篩', density: '僅交易密度' };
 
 const isOffline = Boolean($('embedded-fixture'));
 
 let batch = null;
 let page = 1;
+let ruleFilter = '';
+let resetNote = '';
 let filtered = [];
 let busy = false;
 let lastImportFailed = false;
@@ -48,7 +55,9 @@ function definitions(id, entries) {
 }
 
 function reviewKey(currentBatch, caseKey) {
-  return `fincloud.review.v1.${currentBatch.runId}.${RULE.version}.${caseKey}`;
+  const version = currentBatch.ruleSet === 'density' ? RULE.version :
+    [currentBatch.ruleSet, ...rulesFor(currentBatch.ruleSet, currentBatch.withTransfers, currentBatch.historyAccounts).map(rule => `${rule.id}=${rule.version}`), WATCH_RULE.listVersion].join('+');
+  return `fincloud.review.v1.${currentBatch.runId}.${version}.${caseKey}`;
 }
 
 function readReview(caseKey, currentBatch = batch) {
@@ -77,14 +86,41 @@ function route() {
 
 function readFilters() {
   return {
-    query: $('filter-query').value, startDate: $('filter-start').value,
+    ruleId: ruleFilter, query: $('filter-query').value, startDate: $('filter-start').value,
     endDate: $('filter-end').value, status: $('filter-status').value,
   };
 }
 
+function renderRuleFilters() {
+  $('rule-bar').hidden = !batch;
+  if (!batch) return;
+  const rules = rulesFor(batch.ruleSet, batch.withTransfers, batch.historyAccounts);
+  const chips = [{ id: '', label: '全部案件' }, ...rules].map(rule => {
+    const n = rule.id ? batch.cases.filter(item => item.triggers.some(hit => hit.id === rule.id)).length : batch.cases.length;
+    const button = element('button', rule.label, 'rule-filter');
+    button.type = 'button';
+    button.dataset.rule = rule.id;
+    button.append(element('span', formatCount(n)));
+    button.addEventListener('click', () => { ruleFilter = rule.id; page = 1; renderQueue(); });
+    return button;
+  });
+  $('rule-filters').replaceChildren(...chips);
+  $('rule-scope').textContent = batch.ruleSet === 'density' ? '本批僅依付款交易筆數計算，供原版對帳。' :
+    batch.withTransfers ? '各規則顯示整批命中件數，同案可命中多條。筆數及金額只計窗內相關交易，跨窗佐證另列。' :
+    '各規則顯示整批命中件數。此檔無收款帳戶，可改用完整資金流批次。';
+  if (batch.ruleSet === 'multi') $('rule-scope').textContent += batch.historyAccounts ?
+    ` 有 ${formatCount(batch.historyAccounts)} 個帳戶具備歷史基準。` :
+    ' 歷史資料不足，未啟用歷史比較。';
+}
+
 function renderOverview() {
+  renderRuleFilters();
+  $('account-col').textContent = batch?.withTransfers ? '案件帳戶' : '付款帳戶';
+  $('count-col').textContent = batch?.withTransfers ? '窗內筆數' : '交易筆數';
   $('batch-title').textContent = batch ? `${batch.title} · ${batch.sha256.slice(0, 10)}` : '尚未匯入';
   $('batch-time').textContent = batch?.firstTime ? `${batch.firstTime} 至 ${batch.lastTime}` : '—';
+  $('active-rule-set').textContent = batch ? ruleSetLabels[batch.ruleSet] + (batch.withTransfers ? ' · 含資金流' : '') : '—';
+  $('queue-caption').textContent = batch ? `${ruleSetLabels[batch.ruleSet]} · 依帳戶、交易編號、日期與覆核狀態查找。` : '依帳戶、交易編號、日期與人工覆核狀態查找案件。';
   $('open-batch').disabled = !batch;
   $('metric-transactions').textContent = batch ? formatCount(batch.transactionCount) : '—';
   $('metric-cases').textContent = batch ? formatCount(batch.cases.length) : '—';
@@ -100,8 +136,14 @@ function caseRow(item) {
   account.scope = 'row';
   const window = element('td', undefined, 'window-cell');
   window.append(element('time', item.start), element('time', item.end));
-  const rule = element('td');
-  rule.append(element('span', RULE.id, 'rule-code'));
+  const rule = element('td', undefined, 'rule-cell');
+  for (const trigger of item.triggers) {
+    const badge = element('span', trigger.label, 'rule-code');
+    badge.title = trigger.id;
+    const line = element('div', undefined, 'case-explanation');
+    line.append(badge, element('span', explainTrigger(item, trigger).summary));
+    rule.append(line);
+  }
   const status = element('td');
   status.append(statusPill(readReview(item.key)?.status));
   const details = element('td', undefined, 'details-cell');
@@ -117,6 +159,7 @@ function caseRow(item) {
 }
 
 function renderQueue() {
+  for (const button of $('rule-filters').children) button.setAttribute('aria-pressed', String(ruleFilter === button.dataset.rule));
   const filters = readFilters();
   const invalidDates = filters.startDate && filters.endDate && filters.startDate > filters.endDate;
   $('filter-error').hidden = !invalidDates;
@@ -133,7 +176,7 @@ function renderQueue() {
     busy ? '正在載入交易資料' : lastImportFailed ? '資料匯入未完成' : '尚未匯入交易資料';
   $('empty-text').textContent = invalidDates ? '調整篩選條件後即可查看案件。' :
     batch?.cases.length ? '沒有符合目前篩選條件的案件。' :
-    batch ? '目前批次已完成計算，沒有交易時間窗達到觸發門檻。' :
+    batch ? '目前批次已完成計算，沒有命中所選規則。' :
     lastImportFailed ? '請查看錯誤訊息，再匯入交易 CSV。' : '匯入交易 CSV 後可查看計算結果。';
   $('results-label').textContent = invalidDates ? '日期範圍無效' : !batch ? '尚無批次' :
     filtered.length ? `顯示第 ${formatCount(from + 1)}–${formatCount(to)} 件，共 ${formatCount(filtered.length)} 件` : '共 0 件';
@@ -143,7 +186,7 @@ function renderQueue() {
   $('export').disabled = !batch || Boolean(invalidDates);
 }
 
-function workerResult(bytes) {
+function workerResult(bytes, ruleSet, sources) {
   return new Promise((resolve, reject) => {
     let worker;
     try {
@@ -156,7 +199,7 @@ function workerResult(bytes) {
         worker.terminate();
         reject(new Error('批次計算失敗。請重新開啟網站再試一次。'));
       };
-      worker.postMessage(bytes, [bytes]);
+      worker.postMessage({ bytes, ruleSet, sources }, [bytes, ...(sources ?? [])]);
     } catch (error) {
       worker?.terminate();
       reject(new Error(`無法啟動批次計算。 ${error.message}`));
@@ -167,12 +210,19 @@ function workerResult(bytes) {
 function setImportBusy(value) {
   busy = value;
   $('open-import').disabled = value;
-  for (const action of document.querySelectorAll('[data-import-action], #transaction-file')) action.disabled = value;
+  for (const action of document.querySelectorAll('[data-import-action], #transaction-file, #rule-set')) action.disabled = value;
+}
+
+async function readBytes(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`無法讀取 ${path}（HTTP ${response.status}）。`);
+  return response.arrayBuffer();
 }
 
 async function importBatch({ sample, file } = {}) {
   if (busy) return;
   const source = samples[sample];
+  const ruleSet = source?.multi ? 'multi' : $('rule-set').value;
   const started = performance.now();
   setImportBusy(true);
   lastImportFailed = false;
@@ -180,7 +230,7 @@ async function importBatch({ sample, file } = {}) {
   message('import-feedback', '正在載入並驗證交易資料。');
   renderQueue();
   try {
-    let bytes;
+    let bytes, sources;
     if (file) {
       bytes = await file.arrayBuffer();
     } else if ($('embedded-' + sample)) {
@@ -189,26 +239,31 @@ async function importBatch({ sample, file } = {}) {
       const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
       bytes = await new Response(stream).arrayBuffer();
     } else {
-      const response = await fetch(source.path);
-      if (!response.ok) throw new Error(`無法讀取交易檔案（HTTP ${response.status}）。`);
-      bytes = await response.arrayBuffer();
+      const files = [source.path];
+      if (sample === 'transfers') files.push('../fincloud_data/04_monitoring/source/amlsim_output/tx_log.csv',
+        '../fincloud_data/04_monitoring/SHA256SUMS.csv');
+      const parts = await Promise.all(files.map(readBytes));
+      bytes = parts[0];
+      if (parts.length > 1) sources = parts.slice(1);
     }
     const loadedMs = performance.now() - started;
-    const { result, sha256, calculationMs, error, phase } = await (isOffline ? processBatch(bytes) : workerResult(bytes));
+    const { result, sha256, calculationMs, error, phase } = await (isOffline ? processBatch(bytes, ruleSet) : workerResult(bytes, ruleSet, sources));
     if (error) {
       const label = phase === 'calculation' ? '批次建立失敗' : 'CSV 驗證失敗';
       throw new Error(`${label}。 ${error}`);
     }
     const nextBatch = {
       ...result, sha256, calculationMs, loadedMs, runId: 'local-' + sha256,
-      filename: file?.name ?? 'transactions.csv',
+      filename: file?.name ?? source.path.split('/').at(-1),
       title: source?.title ?? file.name,
-      source: source?.path ?? '自選交易 CSV',
+      source: sample === 'transfers' ? 'raw/transactions.csv ＋ AMLSim tx_log.csv 的 nameDest' : source?.path ?? '自選交易 CSV',
     };
     if ($('detail-dialog').open) $('detail-dialog').close();
     batch = nextBatch;
+    $('rule-set').value = ruleSet;
     page = 1;
     $('filters').reset();
+    ruleFilter = '';
     renderOverview();
     renderQueue();
     batch.elapsedMs = performance.now() - started;
@@ -216,6 +271,15 @@ async function importBatch({ sample, file } = {}) {
     message('import-feedback', '');
     $('upload-form').reset();
     if ($('import-dialog').open) $('import-dialog').close();
+    // Keep links to built-in samples reproducible without putting uploads or notes in the URL.
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      const url = new URL(location.href);
+      if (sample && sample !== 'fixture') url.searchParams.set('batch', sample);
+      else url.searchParams.delete('batch');
+      if (sample && ruleSet === 'density') url.searchParams.set('mode', 'density');
+      else url.searchParams.delete('mode');
+      try { history.replaceState(null, '', url); } catch { /* The batch remains usable without a bookmark. */ }
+    }
   } catch (error) {
     lastImportFailed = true;
     const description = `${error.message} ${batch ? '目前批次已保留。' : '尚未建立批次。'}`;
@@ -234,9 +298,11 @@ function openBatchInfo() {
     ['資料來源', batch.source],
     ['交易檔名', batch.filename],
     ['批次識別碼', batch.runId],
-    ['規則版本', `${RULE.id} · v${RULE.version}`],
+    ['規則模式', ruleSetLabels[batch.ruleSet]],
+    ['規則版本', rulesFor(batch.ruleSet, batch.withTransfers, batch.historyAccounts).map(rule => `${rule.id} · v${rule.version}`).join('、')],
+    ['收款帳戶', batch.withTransfers ? '已使用 recipient_id，依付款與收款欄位判斷方向' : '本批未套用資金流規則'],
     ['檔案讀取', `${batch.loadedMs.toFixed(1)} ms`],
-    ['驗證及規則計算', `${batch.calculationMs.toFixed(1)} ms`],
+    ['解析、驗證及規則計算', `${batch.calculationMs.toFixed(1)} ms`],
     ['開始載入至畫面資料更新', `${batch.elapsedMs.toFixed(1)} ms`],
   ]);
   $('batch-dialog').showModal();
@@ -254,21 +320,54 @@ function renderReview() {
 
 function openCase(item) {
   activeCase = item;
-  $('detail-title').textContent = `付款帳戶 ${item.account}`;
+  $('detail-title').textContent = `${batch.withTransfers ? '案件帳戶' : '付款帳戶'} ${item.account}`;
   $('detail-window').textContent = `${item.start} 至 ${item.end}（Asia/Taipei）`;
-  $('detail-reason').textContent = `同一付款帳戶在此固定 10 分鐘時間窗內共有 ${formatCount(item.count)} 筆交易，達到至少 ${RULE.threshold} 筆的門檻。時間窗含起點、排除終點。`;
+  const tagsByTransaction = new Map();
+  $('detail-reasons').replaceChildren(...item.triggers.map(trigger => {
+    const { finding, basis, focus } = explainTrigger(item, trigger);
+    const evidence = trigger.id === RULE.id
+      ? item.transactions.filter(txn => txn.payer === item.account)
+      : trigger.matches;
+    for (const transaction of evidence) {
+      const tags = tagsByTransaction.get(transaction.id) ?? [];
+      tags.push(trigger.label);
+      tagsByTransaction.set(transaction.id, tags);
+    }
+    const entry = element('li');
+    const heading = element('div', undefined, 'finding');
+    heading.append(element('strong', trigger.label, 'rule-code'), element('span', finding));
+    entry.append(heading);
+    for (const [label, text] of [['比對條件', basis], ['查證重點', focus]]) {
+      const line = element('div', undefined, 'reason-line');
+      line.append(element('strong', label), element('span', text));
+      entry.append(line);
+    }
+    return entry;
+  }));
   definitions('detail-meta', [
-    ['規則及版本', `${RULE.id} · v${RULE.version}`],
+    ['規則及版本', item.triggers.map(trigger => `${trigger.id} · v${trigger.version}`).join('、')],
     ['資料批次', `${batch.title} · ${batch.runId}`],
     ['時間窗總額', `${formatAmount(item.totalCents)} 模擬 TWD`],
   ]);
-  $('detail-txn-count').textContent = formatCount(item.count) + ' 筆';
+  $('flow-col').hidden = !batch.withTransfers;
+  $('detail-basis').hidden = !batch.withTransfers;
+  $('detail-basis').textContent = '窗內合計含本帳戶付款及規則引用的入帳，同筆只計一次。跨窗入帳僅作佐證。';
+  $('detail-txn-count').textContent = formatCount(item.count) + ' 筆' +
+    (item.context.length ? ' ＋ 跨窗佐證 ' + formatCount(item.context.length) + ' 筆' : '');
   $('detail-transactions').replaceChildren();
   const transactions = document.createDocumentFragment();
-  for (const transaction of item.transactions) {
+  for (const transaction of [...item.context, ...item.transactions]) {
     const row = element('tr');
-    row.append(element('td', transaction.id, 'account'), element('td', transaction.time, 'txn-time'),
-      element('td', transaction.channel), element('td', formatAmount(transaction.cents), 'number'));
+    const id = element('td', transaction.id, 'account');
+    const tags = tagsByTransaction.get(transaction.id);
+    if (tags) id.append(element('small', tags.join('、'), 'transaction-triggers'));
+    if (transaction.time < item.start) {
+      row.classList.add('context-row');
+      id.append(element('small', '跨窗佐證', 'transaction-triggers'));
+    }
+    row.append(id, element('td', transaction.time, 'txn-time'));
+    if (batch.withTransfers) row.append(element('td', transaction.payer + ' → ' + transaction.recipient, 'endpoints'));
+    row.append(element('td', transaction.channel), element('td', formatAmount(transaction.cents), 'number'));
     transactions.append(row);
   }
   $('detail-transactions').append(transactions);
@@ -292,6 +391,7 @@ $('filters').addEventListener('submit', event => event.preventDefault());
 $('filters').addEventListener('input', () => { page = 1; renderQueue(); });
 $('clear-filters').addEventListener('click', () => {
   $('filters').reset();
+  ruleFilter = '';
   page = 1;
   renderQueue();
 });
@@ -303,7 +403,7 @@ $('export').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const link = element('a');
   link.href = url;
-  link.download = `fincloud-cases-${batch.sha256.slice(0, 10)}.csv`;
+  link.download = `fincloud-cases-${batch.sha256.slice(0, 10)}${batch.ruleSet === 'multi' ? '-multi' : ''}.csv`;
   document.body.append(link);
   link.click();
   link.remove();
@@ -311,6 +411,7 @@ $('export').addEventListener('click', () => {
 });
 $('open-import').addEventListener('click', () => {
   message('import-feedback', '');
+  $('rule-set').value = batch?.ruleSet ?? 'multi';
   $('import-dialog').showModal();
 });
 $('upload-form').addEventListener('submit', event => {
@@ -319,6 +420,10 @@ $('upload-form').addEventListener('submit', event => {
   if (file) importBatch({ file });
 });
 $('load-fixture').addEventListener('click', () => importBatch({ sample: 'fixture' }));
+$('load-multi-fixture').addEventListener('click', () => importBatch({ sample: 'multi-fixture' }));
+$('load-history-fixture').addEventListener('click', () => importBatch({ sample: 'history-fixture' }));
+$('load-flow-fixture').addEventListener('click', () => importBatch({ sample: 'flow-fixture' }));
+$('load-transfers').addEventListener('click', () => importBatch({ sample: 'transfers' }));
 $('load-formal').addEventListener('click', () => importBatch({ sample: 'formal' }));
 $('open-batch').addEventListener('click', openBatchInfo);
 $('review-form').addEventListener('submit', event => {
@@ -330,6 +435,21 @@ $('review-form').addEventListener('submit', event => {
     $('review-note').focus();
     return;
   }
+  if (status === 'pending') {
+    const prior = JSON.parse(savedReview);
+    if (prior && (prior.status !== 'pending' || (!note && prior.note))) {
+      askReset(note);
+      return;
+    }
+    if (!note) {
+      message('review-feedback', '請填寫覆核筆記。', 'error');
+      return;
+    }
+  }
+  saveReview(status, note);
+});
+
+function saveReview(status, note) {
   try {
     assertReviewIsCurrent();
     const now = new Date();
@@ -342,13 +462,27 @@ $('review-form').addEventListener('submit', event => {
   } catch (error) {
     message('review-feedback', `儲存失敗。 ${error.message}`, 'error');
   }
-});
-$('clear-review').addEventListener('click', () => {
+}
+function askReset(note) {
+  resetNote = note;
+  $('clear-title').textContent = note ? '將此案件改回待覆核？' : '清除這筆覆核註記？';
+  $('clear-description').textContent = note ? '將更新覆核狀態，並儲存目前的筆記及時間。' :
+    '此案件將回到待覆核，原筆記及儲存時間會一併清除。';
+  $('confirm-clear').textContent = note ? '確認重設' : '確認清除';
   $('clear-dialog').returnValue = '';
   $('clear-dialog').showModal();
-});
+}
+$('clear-review').addEventListener('click', () => askReset(''));
 $('clear-dialog').addEventListener('close', () => {
-  if ($('clear-dialog').returnValue !== 'clear') return;
+  if ($('clear-dialog').returnValue !== 'clear') {
+    renderReview();
+    message('review-feedback', '已取消，保留原覆核紀錄。');
+    return;
+  }
+  if (resetNote) {
+    saveReview('pending', resetNote);
+    return;
+  }
   try {
     assertReviewIsCurrent();
     localStorage.removeItem(reviewKey(batch, activeCase.key));
@@ -360,6 +494,17 @@ $('clear-dialog').addEventListener('close', () => {
   }
 });
 
+$('rapid-definition').textContent = `入帳至少 ${formatAmount(RAPID_RULE.minimumCents)} 模擬 TWD，接著在 ${RAPID_RULE.seconds / 60} 分鐘內單筆轉出該筆的 ${RAPID_RULE.minPercent}% 至 100%。轉出須晚於入帳，可跨窗，以轉出時間入列。按時間依序配對最近的符合入帳，每筆入帳只配一次。`;
+$('fan-definition').textContent = `同一收款帳戶在一個固定 ${RULE.minutes} 分鐘窗內收到至少 ${FAN_IN_RULE.minimumPayers} 個不同付款帳戶的款項。同一帳戶多次付款只算一次。`;
+$('history-definition').textContent = `先看同一付款帳戶在交易日前 ${HISTORY.lookback} 個完整日曆日的紀錄。至少 ${HISTORY.samples} 筆付款且分布於 ${HISTORY.days} 個以上日期，才檢查以下兩條。當天與未來交易都不計入平均。`;
+$('deviation-definition').textContent = `單筆付款達該帳戶歷史平均的 ${DEVIATION_RULE.factor} 倍即入列。金額以分計算，所需門檻向上取整至分。`;
+$('new-payee-definition').textContent = `金額達 ${formatAmount(NEW_PAYEE_RULE.minimumCents)} 模擬 TWD，且是本檔中首次向此收款帳戶付款。需要 recipient_id，排除收付款帳戶相同的交易。同秒依交易編號排序。僅能判斷本檔的往來紀錄。`;
 $('rule-version').textContent = `v${RULE.version}`;
+$('amount-threshold').textContent = formatAmount(AMOUNT_RULE.thresholdCents);
+$('watchlist-accounts').textContent = WATCH_RULE.accounts.join('、');
+$('watchlist-version').textContent = WATCH_RULE.listVersion;
 route();
-importBatch({ sample: 'fixture' });
+const params = new URLSearchParams(location.search);
+const requested = params.get('batch');
+if (params.get('mode') === 'density') $('rule-set').value = 'density';
+importBatch({ sample: requested && Object.hasOwn(samples, requested) ? requested : 'fixture' });
